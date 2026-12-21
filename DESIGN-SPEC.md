@@ -720,3 +720,22 @@ VR stands as the training ground where the discipline mode
 trusted in the world. Capacity for sense-data processing is
 the stated reason the compiled core (Amendment 4) must be
 built big. The inventor is still thinking on this floor.
+
+THE RAM TURBINES (inventor, Dec 21, 2026) "We're going to
+have to build RAM turbines, so as the data pushes through
+the first two, it'll run the turbines that run the RAM that
+cools the system." The data stream is a river, and the
+build puts turbines in it: the flow through the twin
+systems drives recovery turbines whose work powers the
+memory and runs the cooling. The governing principle
+(Amendments 8–12) applied inside the machine: be the
+highway, not the resistance — where an ordinary build turns
+flow into heat and pays a second bill to remove it, this
+build makes the flow itself pay the cooling bill. Same
+family as joint generation (Amendment 14) and braking
+recovery (Amendment 15): harvest what is already moving.
+Builder's note: at chip scale this is doctrine, not a
+shipping part — data movement and cooling are real power
+bills in every present machine; the turbine is the design's
+standing order that the flow must be made to work for the
+house it runs through.

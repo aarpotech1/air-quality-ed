@@ -1031,3 +1031,14 @@ stride 58, finished LEVEL, and the joints harvested more
 than the legs spent — walked out at 60 units, walked home
 at 140 (model figures). "That's what we got." — the
 inventor, on the record.
+
+The Bond-and-Nasty Program (inventor, Dec 21, 2026):
+"Minty Moe's going to need that program." The merged repo
+of bnd + aarpdll3nasty is designated Minty Moe's MODULE
+PACKAGER. bnd's trade is exactly the architecture's need:
+it wraps code into self-describing modular bundles, every
+bundle carrying a manifest of what it imports, what it
+exports, and at what version — the Version Stores doctrine
+enforced by a tool instead of by hope. When the build
+grows past hand assembly, the modules ship as bundles
+through this program, under the Nasty name.

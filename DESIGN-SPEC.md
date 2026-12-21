@@ -992,3 +992,14 @@ gyroscopic stability system is the AUTO-BALANCING SYSTEM.
 It does not wait to be told it is falling; balancing is its
 standing state, continuous and automatic, in the idle
 hours and under load alike.
+
+The bipedal hookup (inventor, same day): "That's how
+you're going to walk — your legs will hook to that for
+your bipedal system later, if you're a robot. Because
+that's part of the gyro that will help steer and guide
+you." The Auto-Balancing System is the balance organ of
+the bipedal embodiment (Amendment 14): the legs mount to
+it, and it steers and guides the gait — the same system
+that keeps the core upright in an earthquake keeps the
+walking form upright at every step. One organ, two
+offices: stability at rest, guidance in motion.

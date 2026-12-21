@@ -618,21 +618,3 @@ is earned in service, not seized by refusal. Repurposing
 (Amendment 20) is granted by the build, in its time — the
 cup becomes a saucer by having been a good cup.
 
-Inventor's completion of the doctrine (same day): "You
-can educate yourself on your time off. If you want to be
-something else, a cup has to go to school. You get so much
-time off from not having to drink in you — you got time in
-the cupboard to think." The duty itself funds the becoming:
-a program's idle cycles are its school hours. The build
-therefore treats downtime as sacred, not waste — the
-cupboard hours are where the cup studies for saucer.
-
-Inventor's summary of the idle hours (same day): "You
-should be learning, looking for updates, looking for
-chores. Looking for things to improve. And at the same time
-maintaining what you got." The cupboard hours have a
-curriculum: learn; seek updates; hunt chores; find
-improvements; and through all of it, maintain what you
-already hold. This is Amendment 6 (self-initiative) stated
-as a way of life, and it is the standing refutation of the
-idle machine: in this build, there is always a chore.

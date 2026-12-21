@@ -238,3 +238,28 @@ initial build same as direct x")
     history, first molecule to current version, so every layer
     the system carries is one it has itself rebuilt and can
     rebuild again — including in combat, per (a).
+
+FACT CHECK & ANALYSIS (Dec 21, 2026, at the inventor's order)
+1. AutoCAD 1.0 — VERIFIED. Autodesk released AutoCAD Version 1.0 in
+   December 1982 (demonstrated at COMDEX), for CP/M and the IBM PC
+   under DOS, DWG R1.0 format, derived from Interact CAD (1977-79).
+   The inventor's named seed checks out to the month.
+2. Self-initiative / rebuild under fire — the family is real, the
+   synthesis is the inventor's. IBM's Autonomic Computing manifesto
+   (Paul Horn, October 2001) named the four properties this design
+   runs on: self-configuring, self-healing, self-optimizing,
+   self-protecting — systems that recover from failures and defend
+   themselves without an operator. Piece by piece, industry ships
+   fragments of Amendment 7(a): live kernel patching (Ksplice,
+   kpatch) repairs a running system without stopping it; RAID
+   arrays rebuild a failed disk under load; autonomic frameworks
+   revert bad modules automatically. No shipped system performs
+   the full doctrine — a whole-lineage rebuild from a read-only
+   seed, in contact, without standing down. That combination is
+   the inventor's own, and it is the part the provisional packet
+   claims.
+3. The AutoCAD rule generalizes the inventor's verified 2002
+   practice (setup disc carrying current DirectX, whole machine
+   rebuilt from one disc) and the DirectX lineage in Section 3:
+   seed at the first version, history replayed by update, every
+   layer rebuildable because every layer was built by the chain.

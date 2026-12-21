@@ -948,3 +948,13 @@ probably improve maybe 1% on the overall lifetime
 efficiency of your hard drives." The 1% figure is the
 inventor's estimate, recorded as his. His closing word on
 it: "And that's a lot."
+
+THE ONE-PERCENT STANDARD (inventor, Dec 21, 2026) "If
+you've only got 1% data loss in a lifetime of your
+storage, you can't get nothing better than that. Never."
+Recorded as the build's lifetime standard: across the
+whole life of the storage — every purge, recovery, defrag,
+shadow copy, and rebuild — total data loss shall not
+exceed one percent. It is the measure the Purge, the
+Microfilm, the Twin Shadows, and the Reasoning Store are
+judged against, together.

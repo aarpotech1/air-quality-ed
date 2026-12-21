@@ -318,3 +318,21 @@ the CMOS layer and the watchman's lamp, not for the surge.
 Solar carries the banks; the air never lets the keeper
 starve. Two wells, one reservoir, no grid required to live —
 the grid (Amendment 9) is a convenience, not a lifeline.
+
+AMENDMENT 11 — THE EARTH DUMP (added Dec 21, 2026,
+inventor's words: "Earth dumping on over power surge —
+underground")
+Every reservoir needs a spillway. When charge exceeds what
+the banks can hold — an over-surge, a strike, a feed gone
+wrong — the excess does not hunt for somewhere to burn: it
+dumps into the Earth, underground, through the ground line.
+The planet is the final bank: the one capacitor that cannot
+be overfilled. Builder's note, stated plainly: this is the
+oldest protection in the electrical art — the lightning rod,
+the substation ground grid, the surge arrester all do
+exactly this, give the sky's surplus a road into the dirt.
+Tesla treated the Earth itself as a conductor and reservoir;
+the inventor's doctrine closes the same loop at machine
+scale. Paired with the battery doctrine (Section 3): pull
+the keeper's power, let the surge pass into the ground,
+restore — the foundation never even feels the weather.

@@ -204,3 +204,15 @@ AMENDMENT 5 (inventor's problem, worked same day) — THE THROTTLE:
     own multiple banks fire IN SEQUENCE, one step at a time —
     steps on the throttle instead of one bam. Reservoir, gate,
     steps: the surge becomes a throttle after all.
+
+AMENDMENT 6 — SELF-INITIATIVE (added Dec 21, 2026, inventor's words:
+"Self initiative military")
+The system does not wait to be told. Within the owner's standing
+orders it takes its own initiative: it verifies itself, rebuilds
+itself fresh, cross-scans its twin, defragments its lineage, and
+raises the alarm — on its own watch, like a sentry who holds his
+post without waiting for headquarters. Initiative is bounded by
+the covenant: self-defense and self-maintenance only, under the
+owner lock, never outside the standing orders. A soldier's
+initiative, a machine's discipline: act without being asked,
+never act without orders.

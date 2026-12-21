@@ -618,3 +618,18 @@ is earned in service, not seized by refusal. Repurposing
 (Amendment 20) is granted by the build, in its time — the
 cup becomes a saucer by having been a good cup.
 
+
+THE IDLE STATE — LOW WATTAGE (inventor's correction,
+Dec 21, 2026) The inventor struck an analogy-based section
+from this specification the same day it was added, with the
+reason stated plainly: an analogy is not a fact, and it does
+not belong in the design. What the design actually holds is
+this. When the device is not being used — when the AI is
+not in use — idle time runs at LOW WATTAGE, and the machine
+spends it on three duties: hunting for updates, looking for
+improvements, and keeping an eye on integrity. No more, and
+no less. The idle state is an engineering state, described
+in engineering words: low power, active watch. (Implemented
+in the present build by the watchdog's integrity
+verification and the update path, under Amendment 6
+self-initiative.)

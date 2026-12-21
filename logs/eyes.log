@@ -1,0 +1,4 @@
+{"ts": "2026-12-21 14:51:27", "band": "visible", "subject": "the doorway", "detail": "visible-light frame", "distance_ft": null, "band_state": "STANDBY"}
+{"ts": "2026-12-21 14:51:27", "band": "depth", "subject": "the doorway", "detail": "dimensional read", "distance_ft": 11.5, "band_state": "STANDBY"}
+{"ts": "2026-12-21 14:51:27", "band": "thermal", "subject": "one warm body, upright", "detail": "heat signature read", "distance_ft": null, "band_state": "STANDBY"}
+{"ts": "2026-12-21 14:51:27", "band": "recognize", "subject": "person, dog", "detail": "objects named in frame", "distance_ft": null, "band_state": "STANDBY"}

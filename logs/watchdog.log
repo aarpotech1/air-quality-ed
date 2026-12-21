@@ -5,3 +5,5 @@
 2026-12-21T13:11:32  BOOT clean — integrity verified.
 2026-12-21T13:15:29  BOOT clean — integrity verified.
 2026-12-21T13:15:29  BOOT clean — integrity verified.
+2026-12-21T14:51:24  BOOT TAMPER: NEW (not in genesis): Olsa/Util/eyes.py; NEW (not in genesis): Olsa/Util/sound.py; NEW (not in genesis): Olsa/Util/voice.py
+2026-12-21T14:51:27  BOOT clean — integrity verified.

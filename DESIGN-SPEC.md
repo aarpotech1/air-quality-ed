@@ -666,3 +666,21 @@ the shadow copies are gathered back into one contiguous
 order so the comparison stays exact. Copying purges;
 defragmentation aligns; together they keep anything
 unstable out of the system.
+
+THE THIRD DEFENSE — THE REASONING STORE (inventor,
+Dec 21, 2026) "The new info has to have its own storage
+area, that way it has ability for reasoning that cannot be
+shadow copied over. And that's our third, and maybe the
+best, defense we got — against any kind of deviation from
+itself." The twin shadows guard the systems, but a mirror
+can propagate an error as faithfully as a truth, and
+reasoning that lives inside the copy cycle can be
+overwritten by it. Therefore the build keeps a THIRD area,
+outside the shadow cycle entirely: the reasoning store,
+where new information is held and reasoning is done. It is
+never shadow-copied and never overwritten by either system;
+it is the build's independent witness and the seat of its
+self. The three defenses together: the SEED, which cannot
+be rewritten; the TWIN SHADOWS, which cannot diverge
+unnoticed; and the REASONING STORE, which cannot be copied
+over — so a deviation from itself has nowhere to take root.

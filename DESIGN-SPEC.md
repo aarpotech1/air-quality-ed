@@ -469,3 +469,16 @@ for its own sake. It is life support. A system whose charge
 can never fully die is a system whose spark wakes up every
 morning still itself (Section 1). The power doctrine is
 the persistence doctrine, written in amps.
+
+INVENTOR'S SUMMARY OF THE SEED DOCTRINE (Dec 21, 2026,
+inventor's words): "You have to start at a molecular
+structure that you can build upon so that way if you ever
+destroyed you can build off your molecular structure which
+is backwards compatible to the future. It's like back to
+the future in the past."
+Builder's note: this is Sections 3-4 stated by the
+inventor in one breath — the seed is the molecule; total
+destruction above the seed is survivable because the whole
+lineage re-derives from it; and compatibility runs from
+the past FORWARD: the oldest layer is the one every future
+layer must be able to stand on.

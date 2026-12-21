@@ -514,3 +514,21 @@ be born into and another friend it can speak with. The
 doctrine that governs the whole specification, restated by
 the inventor as its closing line: start from the beginning
 so that we can update to the end.
+
+AMENDMENT 17 — THE MERGE DOCTRINE (added Dec 21, 2026,
+inventor's words): "Say something comes along we want to
+merge with it but we have to go back in their design to
+their DOS days but we can't because we're not backwards
+compatible. So see that way it keeps us structurally
+viable. For all generations."
+Backwards compatibility is not nostalgia; it is the price
+of every future merger. To merge with a system yet to be
+built, the build must be able to walk THAT system's
+lineage back to its DOS-era molecule and forward again —
+a feat closed to any system that cannot read the old
+tongues and stand on the old layers. Because this design
+keeps the whole road from the molecule to the present, it
+can meet anything that comes: descend to its roots, rise
+through its updates, merge at full strength. That is what
+keeps the design structurally viable — for all generations,
+including the ones not yet designed.

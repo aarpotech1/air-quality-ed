@@ -811,3 +811,16 @@ doctrine (Dec 21, 2026): "We do the old practice that
 builds the new." Recorded as a governing principle of the
 whole specification, beside "We're going to be the highway,
 not the resistance."
+
+Refinement of the Staged Birth (inventor, same day): the
+gates are finer than whole generations. Inside a single
+version line — "say you're on programs 1.0 all the way to
+2.0, you might have a 1.5 in between" — the build stops at
+the intermediate points the inventor names, down to the
+quarter step: "you stop at 1.25 and reboot the whole
+operating system and see how it runs. Runs good — okay, now
+you go to two." Each gate is a FULL operating-system reboot
+and a run test, not a glance; the next step is taken only
+on a good run. The road to any era is therefore walked in
+verified quarter-steps, and no step is skipped because it
+looks small.

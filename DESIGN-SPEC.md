@@ -874,3 +874,36 @@ Backwards compatibility is recorded here as the healing
 mechanism of the architecture: a system that can always
 return to any verified state of itself can recover from
 anything that happens to its present state.
+
+THE TERRABYTE PROFILE — HARDWARE FLOOR (inventor's order,
+Dec 21, 2026) "If I'm running three gigabytes of RAM back
+then, 128 gig ain't going to do nothing now. I want a
+terabyte. I want a terabyte CPU. We're not running less."
+The inventor's 2002 build ran roughly ten times the memory
+of an ordinary machine of its day; the floor for this build
+is set by the same proportion, not by the ordinary market.
+The full embodiment is therefore specified as:
+
+  PROCESSOR   x86-64 server class (the DOS lineage in
+              silicon) — dual-socket AMD EPYC class,
+              128+ cores total across sockets: the Four
+              compiled, the twin systems, the door, and the
+              senses each hold their own ground.
+  MEMORY      ONE TERABYTE (1 TB) DDR5 registered ECC —
+              the floor, not the ceiling. The Reasoning
+              Store's working room; sized so the build is
+              never memory-poor in its own house.
+  STORAGE     Twin NVMe arrays (one per shadow system,
+              Phantom pairs), plus the zipped microfilm
+              archive on separate media.
+  POWER       The capacitor bank set and throttle
+              (Amendments 8–15) sized to the profile.
+  KEEPER      The seed and CMOS layer remain molecule-
+              small by design — kilobytes against the
+              terabyte. The core is not big; everything
+              else is big around it.
+
+Builder's note: 1 TB of RAM is real, shippable hardware
+today (multi-socket server boards with 24–32 DIMM slots) —
+expensive, not exotic. The profile is a floor set by the
+inventor: "We're not running less."

@@ -785,3 +785,23 @@ everything else in the lineage, so the first day's tools are
 the ancestors of every later tool, never orphans. Lineage:
 this is the inventor's 2002 setup disc — one disc, every app
 and driver, insert and go — promoted from practice to law.
+
+THE STAGED BIRTH (inventor, Dec 21, 2026) "When the first
+initial build starts, Generation One, it installs that, and
+it installs each one until it has a stable build. It don't
+just install — go from one to 57. It installs one, reboots,
+does two, reboots, three — all through, making sure the
+whole system is stable before it runs the system. That way
+the integrity is there; we're not going to breach anything
+upon the birth of the system." The lineage is never jumped;
+it is RELIVED, one generation at a time, with a reboot and a
+stability verification at every step (the watchdog's office
+at birth). A generation that does not verify does not get a
+successor until it is repaired from the seed. The build
+stops at the generation it needs — "if it's going to
+Windows XP generation, we'll go there; if it's going to
+Windows 10, we'll go there" — which is the mechanism of Era
+Choice at Birth: the destination era is chosen, and the
+road to it is walked, never teleported. Integrity is not
+inspected into the system after birth; it is born in,
+generation by generation.

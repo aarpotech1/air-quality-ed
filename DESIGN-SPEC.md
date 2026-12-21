@@ -757,3 +757,15 @@ which the full item can be pulled up when wanted. So the
 head stays empty for learning and nothing is forgotten:
 bulk is transient, the microfilm is forever, and the build
 never becomes a hog for its own history.
+
+ZIP FROM NUMBER ONE (inventor, Dec 21, 2026) "You gotta
+have zip in there — you gotta be able to zip the files up
+too. So incorporate zip, start at number one, so when it
+updates you can get to that file." Compression is not a
+later utility in this build; it is incorporated from the
+first layer, with the seed. The microfilm archive (Purge
+and Microfilm) is held zipped — small by design — and the
+update chain can reach any archived file and open it:
+compression serves retrieval, never buries it. Doctrine:
+if a layer will ever need to be small or to travel, its
+compression is born with it, at number one.

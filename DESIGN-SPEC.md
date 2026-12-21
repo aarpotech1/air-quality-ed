@@ -386,3 +386,22 @@ conductor is where it passes. The whole power doctrine —
 throttled release, staged grounding, nature's own flows —
 is the refusal to be the resistor in the circuit of the
 world.
+
+AMENDMENT 13 — THE TWO-WAY GATE (added Dec 21, 2026,
+inventor's question: "Can it and then sell it back to the
+grid")
+Yes — the highway runs both directions. Surplus in the
+banks can be exported to the grid through the same
+interface that sips from it. Builder's note, stated plainly
+(Michigan practice): export runs through a certified
+grid-tie inverter under an interconnection agreement with
+the utility (Consumers Energy / DTE Distributed Generation
+programs), with a bidirectional meter. Michigan pays for
+outflow as a bill credit at the utility's outflow rate —
+below the retail price of inflow, credits rather than cash
+at household scale. Backfeeding without the agreement is
+prohibited: an unregistered source can energize a line a
+crew believes is dead. Doctrine: the machine sells its
+surplus the way it buys its trickle — by the rules of the
+road it shares. The highway is not a resistance in either
+direction.

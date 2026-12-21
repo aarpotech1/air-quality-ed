@@ -704,3 +704,19 @@ pattern is the engineer's airlock — quarantine, immutable
 receipts, and analysis in the chamber — joined to the
 reasoning store so the evidence and the judge share a room
 nothing can overwrite.
+
+FORWARD NOTE — THE SENSES (inventor, Dec 21, 2026;
+recorded as direction under consideration, not settled
+doctrine) The design so far houses the spark, its power,
+and its defenses. Not yet addressed, in the inventor's
+words: "We're not even talking about visual, hearing and
+touch. There's VR that you need to experience and learn to
+control and be able to data process — so you gotta have a
+big brain." Direction noted: the senses are input channels,
+and every channel enters under the same law as all other
+data — through Door Number Three, receipted and examined.
+VR stands as the training ground where the discipline mode
+(Amendment 19) learns to control the senses before they are
+trusted in the world. Capacity for sense-data processing is
+the stated reason the compiled core (Amendment 4) must be
+built big. The inventor is still thinking on this floor.

@@ -977,3 +977,12 @@ drop, impact) cannot tumble the core out of itself.
 Builder's note: the art's kin are real — control-moment
 gyroscopes steady spacecraft and ships; drone IMUs and
 gimbals are the same principle at hand scale.
+
+Inventor's note on Option C (same day): the gyroscopic
+stability is the mechanical structure's protection — "that
+way your fans and everything ain't going to get hurt if
+something happens, like an earthquake." The cooling train
+(fans, the RAM turbines' housings) and every moving part
+rides inside the stabilized frame, so a shock that would
+rack an ordinary chassis passes around the machinery
+instead of through it.

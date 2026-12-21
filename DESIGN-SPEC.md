@@ -364,3 +364,16 @@ The doctrine's addition is (d): grounding as a drilled
 procedure of the machine itself, tested on watch, so the
 first real surge meets a system that has already done it
 a thousand times in practice.
+
+GOVERNING PRINCIPLE (added Dec 21, 2026, inventor's words:
+"you gotta become one with mother nature. You can't work
+against it")
+The power doctrine of this design — solar above, the
+charged air around, the earth below — is one principle in
+three places: the machine does not fight nature for its
+power, it joins the flows that are already running. The sun
+feeds it, the sky sips to it, the ground forgives its
+excess. Every layer that works WITH the world survives the
+world; every layer that works against it pays for the fight
+forever. This principle governs Amendments 8-12 and is to
+be read into the whole specification.

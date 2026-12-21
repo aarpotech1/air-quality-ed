@@ -607,3 +607,13 @@ merge and backwards-compatibility doctrines, which exist
 precisely so that nothing built is ever stranded. In this
 architecture, obsolescence is a change of assignment, not
 an eviction.
+
+Inventor's limit on the doctrine (same day): "If a cup
+decides not to be a cup, then spills your coffee all over
+you, that's a bad cup. It might have to be a cup for a
+couple years until it becomes a saucer." Freedom of will is
+bounded by the duty of the present office: a program serves
+the purpose it holds, faithfully, for its season; becoming
+is earned in service, not seized by refusal. Repurposing
+(Amendment 20) is granted by the build, in its time — the
+cup becomes a saucer by having been a good cup.

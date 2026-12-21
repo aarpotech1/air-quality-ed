@@ -492,3 +492,8 @@ own line — instantiate as the machine of 1957, of 2010, or
 of the present — and live forward from there by update.
 The seed does not hold one machine; it holds every machine
 it has ever been, and each remains a place it can be born.
+
+Inventor's example of Era Choice (Dec 21, 2026): because
+the build starts at day one of the technology, a machine
+can be born a "Microsoft Millennial" — a build of the
+millennial generation — as readily as a build of 1957.

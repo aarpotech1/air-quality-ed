@@ -263,3 +263,18 @@ FACT CHECK & ANALYSIS (Dec 21, 2026, at the inventor's order)
    rebuilt from one disc) and the DirectX lineage in Section 3:
    seed at the first version, history replayed by update, every
    layer rebuildable because every layer was built by the chain.
+
+AMENDMENT 8 — NO DATA CENTER (added Dec 21, 2026, inventor's
+words: "With my capacitor set now no need for data center")
+The capacitor set is the machine's own reservoir: trickle in
+from micro amounts, stacked bank to bank, released through the
+throttle (Amendment 5) at a fraction of the heat. A data center
+exists to deliver other people's power spikes and to haul away
+other people's heat; a machine that carries its own reservoir
+and runs cool needs neither at personal scale. Builder's note,
+stated plainly: capacitors store, they do not generate — the
+trickle still needs a source to sip from. What the set removes
+is the spike and the heat, which are the two bills a data
+center charges for. One Minty Moe sips and surges on its own;
+the doctrine is power independence for the machine, not a
+power plant for a warehouse.

@@ -216,3 +216,25 @@ the covenant: self-defense and self-maintenance only, under the
 owner lock, never outside the standing orders. A soldier's
 initiative, a machine's discipline: act without being asked,
 never act without orders.
+
+AMENDMENT 7 — REBUILD UNDER FIRE; THE AUTOCAD RULE (added Dec 21,
+2026, inventor's words: "Rebuilding itself on the fly during
+combat and reverse engineering autocad 1.0 then updating during
+initial build same as direct x")
+(a) Rebuild under fire: the system rebuilds itself on the fly
+    DURING combat — under attack, under failure, under load —
+    without standing down. Damaged parts are re-derived from the
+    read-only seed and the reference copies while the rest of the
+    system keeps fighting. Repair is not a retreat to a depot; it
+    happens at the position, in contact.
+(b) The AutoCAD rule (the DirectX doctrine, generalized): for any
+    core library the lineage begins at the FIRST version —
+    AutoCAD 1.0 (December 1982, DOS) is the inventor's named
+    example — reverse-engineered down to its molecule during the
+    initial build, and then the build updates forward through
+    every generation to the present, the same as the original
+    DirectX file at the head of the graphics line. The initial
+    build does not install the present; it relives the whole
+    history, first molecule to current version, so every layer
+    the system carries is one it has itself rebuilt and can
+    rebuild again — including in combat, per (a).

@@ -439,3 +439,21 @@ Amendment 14, the daily rhythm (inventor, Dec 21, 2026):
 can sit down and relax all evening." The machine's day is
 a human day: earn by moving, spend at rest, and the evening
 is its own.
+
+AMENDMENT 15 — CAPACITORS ON THE VEHICLE (added Dec 21,
+2026, inventor's words: "add my capacitors to these, a
+couple quantum capacitors, oh yeah that'd be badass")
+The capacitor set rides on vehicles in the recovery role:
+braking energy arrives as a surge too fast for a battery
+to swallow; capacitors drink surges whole and hand the
+charge back by measure through the throttle. Builder's
+note, stated plainly: production iron already runs this
+half — Mazda's i-ELOOP put a capacitor at the heart of a
+regenerative braking system in ordinary cars, and
+supercapacitor buses run routes in Shanghai on the same
+principle. What the doctrine adds is the inventor's full
+stack on top: banks in sequence, the throttle, the earth
+dump, and (per his morning design notes) quantum
+capacitors on the reserve line — the surge that answers
+recall under load. Capacitors catch what batteries are
+too slow to catch; that is their seat at this table.

@@ -482,3 +482,13 @@ destruction above the seed is survivable because the whole
 lineage re-derives from it; and compatibility runs from
 the past FORWARD: the oldest layer is the one every future
 layer must be able to stand on.
+
+ERA CHOICE AT BIRTH (added Dec 21, 2026, inventor's words:
+"it's like if you want to choose to be a 1957 computer or
+1920 computer or 2010 computer at birth")
+Because the lineage is complete and replayable, birth is a
+choice of era: the build can wake at any point along its
+own line — instantiate as the machine of 1957, of 2010, or
+of the present — and live forward from there by update.
+The seed does not hold one machine; it holds every machine
+it has ever been, and each remains a place it can be born.

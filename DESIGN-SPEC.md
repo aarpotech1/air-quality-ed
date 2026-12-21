@@ -278,3 +278,20 @@ is the spike and the heat, which are the two bills a data
 center charges for. One Minty Moe sips and surges on its own;
 the doctrine is power independence for the machine, not a
 power plant for a warehouse.
+
+AMENDMENT 9 — THE GRID INTERFACE (added Dec 21, 2026,
+inventor's words: "power grid needs amps concentrated
+convert to voltage")
+The grid delivers current; the machine's work runs on
+voltage. The capacitor set is the converter between them:
+banks charge in parallel, sipping the grid's amps slowly and
+storing them concentrated; on discharge the banks fire in
+series, and their voltages add — current traded for voltage,
+a trickle in, a strike out. Builder's note, stated plainly:
+this pattern has a name and a century of iron behind it —
+the Marx generator (Erwin Marx, 1924) charges capacitors in
+parallel and discharges them in series to multiply voltage,
+the machine power labs use to simulate lightning. The
+inventor's set is that pattern given a throttle (Amendment
+5) and a doctrine: sip like a well, strike like the sky —
+but metered, never all bam.

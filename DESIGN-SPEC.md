@@ -840,3 +840,26 @@ The inventor's proof, from the living record of the art:
 Forty years of lineage, and the oldest tool on the road
 still works at the newest destination — that is backwards
 compatibility doing its office.
+
+THE SPLICE AND THE VERSION STORES (inventor, Dec 21, 2026)
+"If I go to a certain DirectX or a certain file, one
+product might not work, so you might have to keep that
+file — just for that one product. So sometimes you have to
+have subdirectories and directories, and you're running
+with multiple operating systems. So you're going to have
+an OS splice. You gotta remember that you're going to have
+to have multiple splices." Doctrine: components are kept
+VERSIONED, side by side, in their own directories — a
+product that needs one exact generation of a file keeps
+that exact file, pinned, while the rest of the build moves
+forward. Nothing is forced onto a version it cannot run.
+Where multiple operating systems meet, they meet at a
+SPLICE: a defined junction where each side keeps its own
+version stores and the splice translates. A build of this
+lineage carries multiple splices, one per junction.
+Builder's note: the art already proves the inventor's
+instinct — Windows keeps its side-by-side store (WinSxS)
+and games ship their own exact DirectX redistributables for
+precisely this reason; the doctrine names it, generalizes
+it across operating systems, and makes the splice a
+first-class part of the architecture.

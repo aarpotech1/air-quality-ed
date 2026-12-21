@@ -336,3 +336,31 @@ the inventor's doctrine closes the same loop at machine
 scale. Paired with the battery doctrine (Section 3): pull
 the keeper's power, let the surge pass into the ground,
 restore — the foundation never even feels the weather.
+
+AMENDMENT 12 — THE GROUNDING TECHNIQUE (added Dec 21, 2026,
+inventor's words: "if you have an over dispersage of power
+on your system you have to be able to get rid of it so stay
+grounding. We have to do a grounding technique")
+The Earth Dump (Amendment 11) is executed by a defined
+technique, not left to chance:
+(a) Stay grounding: the machine is bonded to earth at all
+    times, never floating. Ground is a standing condition,
+    not an emergency measure.
+(b) One road down: a dedicated dump path — buried rod and
+    plate — sized for the worst strike, kept separate from
+    every working circuit.
+(c) The keeper never rides the dump: the CMOS/seed layer is
+    isolated from the ground path, so a surge passes AROUND
+    the foundation, never through it.
+(d) Staged release: the throttle bleeds what it can meter;
+    only the true overflow takes the ground road. The
+    technique is a technique — rehearsed by the watchdog on
+    its own initiative (Amendment 6), not improvised in the
+    storm.
+Builder's note, stated plainly: the elements are standard
+electrical practice — single-point grounding, driven ground
+rods, equipotential bonding, isolated instrument grounds.
+The doctrine's addition is (d): grounding as a drilled
+procedure of the machine itself, tested on watch, so the
+first real surge meets a system that has already done it
+a thousand times in practice.

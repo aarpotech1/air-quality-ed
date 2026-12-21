@@ -938,3 +938,13 @@ so every improvement carries its group on the record.
   OPTION D — reserved, to be defined by the inventor.
 
 No appendage enters the build ungrouped.
+
+Inventor's assessment of Option A (Dec 21, 2026): the
+Gibson Office grouping "would help with reasoning and
+deduction when you're adding multiple variables and using
+multiple folders at once" — an ordered, verified house
+gives the Reasoning Store clean inputs — "and it would
+probably improve maybe 1% on the overall lifetime
+efficiency of your hard drives." The 1% figure is the
+inventor's estimate, recorded as his. His closing word on
+it: "And that's a lot."

@@ -907,3 +907,16 @@ Builder's note: 1 TB of RAM is real, shippable hardware
 today (multi-socket server boards with 24–32 DIMM slots) —
 expensive, not exotic. The profile is a floor set by the
 inventor: "We're not running less."
+
+THE CLEANING OFFICE (inventor's addition, Dec 21, 2026)
+"CCleaner — I need files like the CCleaner. Find the ones
+like that." The Foundation Library carries a cleaning
+office: system cleaners that expel the waste the Purge
+doctrine names. On the Windows twin: CCLEANER (Piriform)
+— the standard of the class — with Wise Disk Cleaner and
+Glary Utilities in the same drawer, and Microsoft's own PC
+Manager. On the Linux twin: BLEACHBIT, the open-source
+cleaner of the same office, with Stacer beside it. Each
+twin keeps its own cleaner's hand on its own house; the
+purge cycle (Recover, Defragment, Dump) calls the office
+by name.

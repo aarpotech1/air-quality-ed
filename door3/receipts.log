@@ -1,0 +1,2 @@
+{"ts": "2026-12-21 12:28:38", "label": "clean-transaction", "sha256": "a9f97d36fd4c1314e37fdf02e7ca8a17e3df003cc7970eff5202681a11a4eabd", "outcome": "ADMITTED \u2014 shadow-copied, filed in the Reasoning Store"}
+{"ts": "2026-12-21 12:28:38", "label": "suspect-transaction", "sha256": "d7c21df553b8e1163479855e251993916ae40abce44fd7c83f4c567ce25f002a", "outcome": "QUARANTINED \u2014 deviation from script, held for examination"}

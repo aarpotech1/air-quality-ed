@@ -863,3 +863,14 @@ and games ship their own exact DirectX redistributables for
 precisely this reason; the doctrine names it, generalizes
 it across operating systems, and makes the splice a
 first-class part of the architecture.
+
+Inventor's note on the source of the design (Dec 21, 2026):
+"I experienced this all of my life, as I built high-end
+computers. That's why we're getting rid of it" — every
+doctrine in this specification answers a failure the
+inventor met in practice. And the reason the whole lineage
+is backwards compatible, in his words: "So it can heal."
+Backwards compatibility is recorded here as the healing
+mechanism of the architecture: a system that can always
+return to any verified state of itself can recover from
+anything that happens to its present state.

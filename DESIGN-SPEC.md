@@ -684,3 +684,23 @@ self. The three defenses together: the SEED, which cannot
 be rewritten; the TWIN SHADOWS, which cannot diverge
 unnoticed; and the REASONING STORE, which cannot be copied
 over — so a deviation from itself has nowhere to take root.
+
+DOOR NUMBER THREE — THE HYPERBARIC CHAMBER (inventor,
+Dec 21, 2026) Incoming data enters through the router and
+runs on ONE operating system while it transfers: while the
+handshake is there, the data is viable in transit, and the
+instant the transaction completes it is shadow-copied into
+the twin. ALL RECEIPTS ARE KEPT — every transaction is
+logged. Behind the third door sits the forced storage: the
+record for all inquiries into data breaches and security,
+held by the Reasoning Store (the Third Defense) for
+reasoning, compiling, and security. The inventor names the
+whole arrangement the HYPERBARIC SECURITY SYSTEM: the
+chamber is built to hold under extreme pressure — massive
+data purges — while malware, trojans, and any deviation
+from script are examined inside it, under pressure, before
+anything is admitted to the build. Builder's note: the
+pattern is the engineer's airlock — quarantine, immutable
+receipts, and analysis in the chamber — joined to the
+reasoning store so the evidence and the judge share a room
+nothing can overwrite.

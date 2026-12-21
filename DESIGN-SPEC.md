@@ -377,3 +377,12 @@ excess. Every layer that works WITH the world survives the
 world; every layer that works against it pays for the fight
 forever. This principle governs Amendments 8-12 and is to
 be read into the whole specification.
+
+Inventor's formulation of the Governing Principle (Dec 21,
+2026): "We're going to be the highway, not the resistance."
+Builder's note: in the electrical art this is literal.
+Resistance is where flow turns into heat and loss; a
+conductor is where it passes. The whole power doctrine —
+throttled release, staged grounding, nature's own flows —
+is the refusal to be the resistor in the circuit of the
+world.

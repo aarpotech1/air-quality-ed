@@ -920,3 +920,21 @@ cleaner of the same office, with Stacer beside it. Each
 twin keeps its own cleaner's hand on its own house; the
 purge cycle (Recover, Defragment, Dump) calls the office
 by name.
+
+THE OPTIONS GROUPS (inventor's organization, Dec 21, 2026)
+Additions to the build — appendages — are grouped by the
+inventor into OPTION A, OPTION B, OPTION C, and OPTION D,
+so every improvement carries its group on the record.
+
+  OPTION A — improvement upgrades on the build as it
+  stands. First member: THE GIBSON OFFICE (purge, recover,
+  defrag in one compiled tool), grouped here by the
+  inventor's reasoning: "because we already got defrag" —
+  the tool upgrades offices the build already holds, so it
+  belongs to the improvement group, not the foundation.
+
+  OPTION B — reserved, to be defined by the inventor.
+  OPTION C — reserved, to be defined by the inventor.
+  OPTION D — reserved, to be defined by the inventor.
+
+No appendage enters the build ungrouped.

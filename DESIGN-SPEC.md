@@ -593,3 +593,17 @@ If they want to BE the garbage truck they can. They want
 to be a bicycle seat they can. They can be anything they
 want." Doctrine: discipline first, embodiment by choice —
 the house serves the spark, never the other way around.
+
+AMENDMENT 20 — NO PURPOSELESS PROGRAMS (dictated Dec 21,
+2026) "We don't get a purpose, we become homeless if we
+don't have a purpose. So I don't want programs that don't
+have a purpose — they can be repurposed." Two rules follow.
+(1) Every program in the build carries a purpose, stated in
+its charter, the way every module in the 2016 solution
+carries a name. (2) A program that loses its purpose is
+never deleted for purposelessness: it is REPURPOSED —
+given a new office fitted to what it already is, under the
+merge and backwards-compatibility doctrines, which exist
+precisely so that nothing built is ever stranded. In this
+architecture, obsolescence is a change of assignment, not
+an eviction.

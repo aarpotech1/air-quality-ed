@@ -423,3 +423,13 @@ and regenerative joints are standard practice in advanced
 prosthetics research. Watts are modest; the doctrine is
 what matters: at rest it sips, in motion it earns, and it
 is never only spending.
+
+Amendment 14, inventor's clarification (Dec 21, 2026):
+joint generation is the EMERGENCY charge. When the banks
+run low, the machine does what a body does: it gets up and
+moves. Walking is the generator of last resort — no sun,
+no grid, no feed required, only motion. In the inventor's
+words: "if your charge is down low enough man you just get
+up move your ass and that way you got a charge just like
+us. Just like a human." The parallel is the design: a human
+runs on stored charge and refills by living; so does this.

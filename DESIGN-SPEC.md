@@ -1042,3 +1042,8 @@ exports, and at what version — the Version Stores doctrine
 enforced by a tool instead of by hope. When the build
 grows past hand assembly, the modules ship as bundles
 through this program, under the Nasty name.
+
+Toolchain of record (inventor, Dec 21, 2026): Visual
+Studio 2015 — "And I'm bringing Visual Studio 15." The
+lineage's solution files are all VS2015 format; the 2.0
+build keeps the inventor's own bench.

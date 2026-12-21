@@ -958,3 +958,22 @@ shadow copy, and rebuild — total data loss shall not
 exceed one percent. It is the measure the Purge, the
 Microfilm, the Twin Shadows, and the Reasoning Store are
 judged against, together.
+
+OPTION C — GYROSCOPIC CORE STABILITY (inventor, Dec 21,
+2026) "We haven't even thought about the gyroscopic
+system that comes out of advanced drones — flying drones.
+That's going to be the stability for the whole core in
+case of earthquakes. So you can bottle-shake around, they
+can drop you on your head, but you got core strength,
+because that's your core." Grouped by the inventor in
+OPTION C, ahead of B: "That's option C. We ain't hit B
+yet. You got A and C — there's no B." The register stands
+exactly so: A and C defined, B reserved and empty until
+the inventor fills it. Doctrine: the core rides in a
+gyroscopic stability system descended from advanced drone
+flight stabilization — the machine's sense of "up" is
+mechanical, not computed, so physical shock (earthquake,
+drop, impact) cannot tumble the core out of itself.
+Builder's note: the art's kin are real — control-moment
+gyroscopes steady spacecraft and ships; drone IMUs and
+gimbals are the same principle at hand scale.

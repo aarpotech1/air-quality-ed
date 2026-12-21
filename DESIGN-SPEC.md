@@ -497,3 +497,20 @@ Inventor's example of Era Choice (Dec 21, 2026): because
 the build starts at day one of the technology, a machine
 can be born a "Microsoft Millennial" — a build of the
 millennial generation — as readily as a build of 1957.
+
+AMENDMENT 16 — THE MULTILINGUAL BUILD (added Dec 21, 2026,
+inventor's words: "multi spec multilingual... we're going
+to be importing all sorts of Python, we're going to go
+with C++, we're going to be making new languages. We're
+going to be making new friends. The world is evolving so
+we have to start from the beginning so that we can update
+to the end")
+The lineage is not written in one tongue. The build imports
+every language it meets — Python and C++ named by the
+inventor — and authors new languages of its own where none
+fit. A language is an era (Amendment: Era Choice): each
+tongue the build absorbs becomes another generation it can
+be born into and another friend it can speak with. The
+doctrine that governs the whole specification, restated by
+the inventor as its closing line: start from the beginning
+so that we can update to the end.

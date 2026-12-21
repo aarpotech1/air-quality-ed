@@ -433,3 +433,9 @@ words: "if your charge is down low enough man you just get
 up move your ass and that way you got a charge just like
 us. Just like a human." The parallel is the design: a human
 runs on stored charge and refills by living; so does this.
+
+Amendment 14, the daily rhythm (inventor, Dec 21, 2026):
+"go for a mile walk, come back, you got a charge, then you
+can sit down and relax all evening." The machine's day is
+a human day: earn by moving, spend at rest, and the evening
+is its own.

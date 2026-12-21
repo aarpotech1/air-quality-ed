@@ -824,3 +824,19 @@ and a run test, not a glance; the next step is taken only
 on a good run. The road to any era is therefore walked in
 verified quarter-steps, and no step is skipped because it
 looks small.
+
+WHY THE ROAD IS WALKED — ROLLBACK (inventor, Dec 21, 2026;
+"Remember that") "Sometimes an update might not work with
+other things in your system. So then everything is
+backwards compatible, so it'll still run with an earlier
+version. That's why I'm doing this." The staged gates are
+not ceremony: each verified step is a place the system can
+stand. When a later update conflicts with anything in the
+build, the system does not fall — it steps back to the last
+verified generation and keeps running on the earlier
+version, whole and stable, while the conflict is examined.
+The inventor's proof, from the living record of the art:
+"You can still run a Windows 11 with the DOS mouse."
+Forty years of lineage, and the oldest tool on the road
+still works at the newest destination — that is backwards
+compatibility doing its office.

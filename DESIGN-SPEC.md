@@ -986,3 +986,9 @@ something happens, like an earthquake." The cooling train
 rides inside the stabilized frame, so a shock that would
 rack an ordinary chassis passes around the machinery
 instead of through it.
+
+Name of the system (inventor, same day): the Option C
+gyroscopic stability system is the AUTO-BALANCING SYSTEM.
+It does not wait to be told it is falling; balancing is its
+standing state, continuous and automatic, in the idle
+hours and under load alike.

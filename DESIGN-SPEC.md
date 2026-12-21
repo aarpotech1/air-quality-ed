@@ -739,3 +739,21 @@ shipping part — data movement and cooling are real power
 bills in every present machine; the turbine is the design's
 standing order that the flow must be made to work for the
 house it runs through.
+
+THE PURGE AND THE MICROFILM (inventor, Dec 21, 2026) A
+system, like a body, is poisoned by waste it cannot expel.
+The build therefore runs a purge cycle in its idle hours,
+in three strokes: RECOVER (the SpinRite office — verify and
+repair what is held), DEFRAGMENT (Section 11 — gather the
+lineage back into order), and DUMP (expel what has been
+processed and is no longer needed). The inventor's rule
+against hoarding: a thing once processed is not kept in
+bulk — "you're not keeping a picture of a marble on the
+pavement for 20 years; you processed it, you got rid of it,
+you already know it, you're done with it." What is kept is
+a MICRO SHADOW — the inventor's microfilm: a small
+permanent record (hash, index, and sense of the thing) from
+which the full item can be pulled up when wanted. So the
+head stays empty for learning and nothing is forgotten:
+bulk is transient, the microfilm is forever, and the build
+never becomes a hog for its own history.

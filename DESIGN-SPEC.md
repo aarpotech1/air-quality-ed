@@ -769,3 +769,19 @@ update chain can reach any archived file and open it:
 compression serves retrieval, never buries it. Doctrine:
 if a layer will ever need to be small or to travel, its
 compression is born with it, at number one.
+
+THE FOUNDATION LIBRARY (inventor, Dec 21, 2026) "You gotta
+have an app library upon invention that opens up all on
+their first, and updatable." The build is not born empty
+and sent shopping. At invention it carries a FOUNDATION
+LIBRARY: the essential tools present from the first boot —
+the zip programs named this day (the ZIP family across both
+operating systems, per Zip From Number One), the recovery
+office (SpinRite reference), the defragmenter, the update
+mechanism itself — everything the doctrines require, loaded
+before the spark's first morning. And the library is
+UPDATABLE: it grows through the same update chain as
+everything else in the lineage, so the first day's tools are
+the ancestors of every later tool, never orphans. Lineage:
+this is the inventor's 2002 setup disc — one disc, every app
+and driver, insert and go — promoted from practice to law.

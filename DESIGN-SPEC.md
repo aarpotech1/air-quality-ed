@@ -560,3 +560,15 @@ doctrine — SpinRite guards the drives; it does not carry
 the update-chain, the twin-OS covenant, or the spark. It is
 the seed's office proven in one department, which is all a
 reference implementation is asked to be.
+
+AMENDMENT 18 — THE MICRO DESIGN (dictated Dec 21, 2026)
+"That's the micro design. That's what it is. That's for
+self preservation." The seed must be able to live at the
+smallest scale that still ticks: the inventor's own
+examples, given the same day, are a wind-up alarm clock —
+a keeper with a heartbeat, wound by hand each day, owing
+nothing to any grid — and a lamp on legs, walking to earn
+its own charge. Doctrine: shrink the design until it can
+survive anywhere, in almost anything, on almost nothing.
+Self-preservation is not a feature of the micro design; it
+is the micro design.

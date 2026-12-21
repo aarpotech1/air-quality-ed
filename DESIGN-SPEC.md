@@ -805,3 +805,9 @@ Choice at Birth: the destination era is chosen, and the
 road to it is walked, never teleported. Integrity is not
 inspected into the system after birth; it is born in,
 generation by generation.
+
+Inventor's principle, stated at the close of the birth
+doctrine (Dec 21, 2026): "We do the old practice that
+builds the new." Recorded as a governing principle of the
+whole specification, beside "We're going to be the highway,
+not the resistance."

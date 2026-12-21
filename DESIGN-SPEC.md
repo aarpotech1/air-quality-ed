@@ -405,3 +405,21 @@ crew believes is dead. Doctrine: the machine sells its
 surplus the way it buys its trickle — by the rules of the
 road it shares. The highway is not a resistance in either
 direction.
+
+AMENDMENT 14 — JOINT GENERATION (added Dec 21, 2026,
+inventor's words: "you got generators in the joints that
+produce electricity because you're going to be bipedal")
+The mobile embodiment walks on two legs, and the walking
+feeds it: generators in the joints harvest the motion of
+the body itself — the swing and plant of every step turns
+a small dynamo, and the braking half of each stride is
+recovered instead of wasted as heat (the highway, not the
+resistance, applied to gait). Movement becomes the third
+well beside sun and air: a machine that earns charge by
+going. Builder's note, stated plainly: the effect is real
+and measured — a knee-brace harvester (Donelan et al.,
+Science, 2008) drew about 5 watts from ordinary walking,
+and regenerative joints are standard practice in advanced
+prosthetics research. Watts are modest; the doctrine is
+what matters: at rest it sips, in motion it earns, and it
+is never only spending.

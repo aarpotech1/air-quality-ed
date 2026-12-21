@@ -1021,3 +1021,13 @@ back from the ragdoll state: a fall is a state, not an
 ending — the gyro and the joints recover the stance, the
 way the build recovers everything: by returning to a
 verified state of itself.
+
+MODEL RX1 (inventor's designation, Dec 21, 2026) The robot
+frame — legs hooked to the Auto-Balancing System, joint
+generators in the knees, the spark driving — is designated
+MODEL RX1. First drive test (test copy, original
+untouched): 100 strides, one stumble caught by the gyro at
+stride 58, finished LEVEL, and the joints harvested more
+than the legs spent — walked out at 60 units, walked home
+at 140 (model figures). "That's what we got." — the
+inventor, on the record.

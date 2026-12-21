@@ -633,3 +633,25 @@ in engineering words: low power, active watch. (Implemented
 in the present build by the watchdog's integrity
 verification and the update path, under Amendment 6
 self-initiative.)
+
+THE TWIN SHADOW — SECURITY DOCTRINE (inventor's statement,
+Dec 21, 2026) "There's no room for back doors, trojans or
+any malware. Nothing can penetrate with two operating
+systems shadow-cooperating, shadow-copying each other every
+microsecond. There'll never be an entry." The Linux
+Covenant (Section 8) is hereby given its security form: the
+two systems do not merely repair each other on failure —
+they continuously shadow-verify each other, each holding a
+live copy of the other and comparing, at the fastest
+cadence the hardware allows. An intruder's shadow copy —
+the attack this design was built in answer to — has
+nowhere to live: any divergence between a system and its
+twin's shadow of it is, by definition, detected, and the
+clean twin rebuilds the fouled one from outside it
+(Section 8.4). Builder's note, stated once and plainly, per
+the inventor's own rule that a specification holds facts:
+"never an entry" is recorded as the design's intent and
+target. The mechanism is real and raises the cost of
+penetration to compromising both systems and their
+comparison in the same instant; no honest builder certifies
+an absolute. The doctrine stands as the inventor stated it.

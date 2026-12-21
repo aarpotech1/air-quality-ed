@@ -655,3 +655,14 @@ target. The mechanism is real and raises the cost of
 penetration to compromising both systems and their
 comparison in the same instant; no honest builder certifies
 an absolute. The doctrine stands as the inventor stated it.
+
+Name and completion of the doctrine (inventor, same day):
+the shadow copying is PHANTOM TECHNOLOGY — the name is the
+inventor's. Its working cycle has two strokes: the copying,
+which eliminates instability (nothing unstable survives
+being re-derived from the verified twin), and
+defragmentation (Section 11), which the cycle requires —
+the shadow copies are gathered back into one contiguous
+order so the comparison stays exact. Copying purges;
+defragmentation aligns; together they keep anything
+unstable out of the system.

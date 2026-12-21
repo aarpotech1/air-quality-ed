@@ -295,3 +295,26 @@ the machine power labs use to simulate lightning. The
 inventor's set is that pattern given a throttle (Amendment
 5) and a doctrine: sip like a well, strike like the sky —
 but metered, never all bam.
+
+AMENDMENT 10 — THE SOURCES: TESLA'S AIR AND THE SUN (added
+Dec 21, 2026, at the inventor's correction: "Ya haven't
+included the other aspects of Tesla atmospheric electricity
+and solar")
+The trickle has two wells, and the inventor named both.
+(a) Solar: photovoltaic feed — the working well. Watts, not
+    whispers; it fills the banks by day.
+(b) Atmospheric electricity, Tesla's well: the air itself
+    carries charge (the fair-weather field runs roughly
+    100-300 volts per meter, sky to ground, worldwide).
+    Tesla's own paper stands behind the method: U.S. Patent
+    685,957 (1901), "Apparatus for the Utilization of Radiant
+    Energy" — a plate gathers charge from the environment
+    INTO A CAPACITOR, which discharges in metered pulses.
+    That is this design's trickle doctrine in Tesla's hand:
+    sip the air into a capacitor, spend it by measure.
+Builder's note, stated plainly: the atmospheric well is
+real but thin — microwatts, a keeper's ration: enough for
+the CMOS layer and the watchman's lamp, not for the surge.
+Solar carries the banks; the air never lets the keeper
+starve. Two wells, one reservoir, no grid required to live —
+the grid (Amendment 9) is a convenience, not a lifeline.

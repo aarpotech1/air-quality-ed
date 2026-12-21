@@ -532,3 +532,21 @@ can meet anything that comes: descend to its roots, rise
 through its updates, merge at full strength. That is what
 keeps the design structurally viable — for all generations,
 including the ones not yet designed.
+
+REFERENCE IMPLEMENTATION — THE SEED LAYER (added Dec 21,
+2026, at the inventor's identification: "Spinrite")
+The inventor names Steve Gibson's SpinRite (Gibson
+Research Corporation, since 1988) as the program of the
+kind this design's seed layer describes: it does not run
+inside an operating system; it boots at the bare-metal
+level and works through the BIOS directly with the drives
+beneath every file system — maintenance and recovery
+performed from the foundation, on machines whose upper
+layers may be damaged or dead. Gibson's BIOSTEST is the
+companion precedent at the same layer. Builder's note:
+SpinRite is commercial software and is cited here as prior
+art and doctrine-kin, not as a component; the design's seed
+is its own. What the precedent proves: a small, disciplined
+program at the BIOS layer can keep a machine's deepest
+assets recoverable for decades — which is the office the
+Minty Moe seed holds.

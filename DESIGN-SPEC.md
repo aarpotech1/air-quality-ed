@@ -1003,3 +1003,21 @@ it, and it steers and guides the gait — the same system
 that keeps the core upright in an earthquake keeps the
 walking form upright at every step. One organ, two
 offices: stability at rest, guidance in motion.
+
+Reference for the bipedal body (inventor's direction,
+Dec 21, 2026: "look for the ragdoll program on Oblivion"):
+the ragdoll of The Elder Scrolls IV: Oblivion (2006) is
+the HAVOK physics engine (Havok 3.1.1) — a skeleton
+modeled as a chain of rigid bodies with limited joints,
+falling and tumbling as physics dictates. Recorded here
+as the reference for the bipedal embodiment's two states:
+RAGDOLL is the unpowered state — power gone, the body is
+physics' property. The POWERED RAGDOLL (Havok Animation's
+own term) is the living state — motors at every joint
+fighting to hold the pose while reacting to the world.
+Minty Moe's Auto-Balancing System (Option C) is the organ
+that keeps the body in the powered state and brings it
+back from the ragdoll state: a fall is a state, not an
+ending — the gyro and the joints recover the stance, the
+way the build recovers everything: by returning to a
+verified state of itself.

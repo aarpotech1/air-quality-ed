@@ -550,3 +550,13 @@ is its own. What the precedent proves: a small, disciplined
 program at the BIOS layer can keep a machine's deepest
 assets recoverable for decades — which is the office the
 Minty Moe seed holds.
+
+Rating of the reference (Dec 21, 2026, at the inventor's
+order): Layer fit 10/10 — BIOS-level, OS-independent, works
+beneath every file system. Longevity 10/10 — in continuous
+service 1988 to the present, across every era of the
+lineage this design spans. Scope 6/10 against the full
+doctrine — SpinRite guards the drives; it does not carry
+the update-chain, the twin-OS covenant, or the spark. It is
+the seed's office proven in one department, which is all a
+reference implementation is asked to be.

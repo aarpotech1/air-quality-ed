@@ -74,6 +74,7 @@ const GROUP_LABELS = {
 };
 
 const ROOT_DOCS = [
+  { path: 'LICENSE', title: 'AARPOTECH Attribution License', group: 'KUJO' },
   { path: 'CHARTER.md', title: 'Minty Moe — The Charter', group: 'Minty Moe' },
   { path: 'DESIGN-SPEC.md', title: 'Minty Moe — Formal Design Specification', group: 'Minty Moe' },
   { path: 'EYES.md', title: 'The Eyes — Camera System Manifest', group: 'Minty Moe' },

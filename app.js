@@ -3,10 +3,13 @@
 (() => {
   const STORAGE_KEY = 'kujo.chat.v1';
   const SPEAK_KEY = 'kujo.speak';
+  const WORKSPACE_KEY = 'kujo.workspace.v1';
   const MAX_STORED = 40;
   const MAX_INPUT_HEIGHT = 160;
   const MAX_ATTACHMENTS = 4;
   const MAX_TEXT_FILE = 20000;
+  const MAX_WORKSPACE_FILES = 40;
+  const MAX_WORKSPACE_BYTES = 500000;
   const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
   const speechSupported = 'speechSynthesis' in window;
 
@@ -16,6 +19,7 @@
     health: null,
     pending: false,
     attachments: [],
+    workspace: [],
     listening: false,
     attachTrayOpen: false,
     speakReplies: localStorage.getItem(SPEAK_KEY) === '1' && speechSupported,
@@ -66,6 +70,19 @@
     attachments: $('attachments'),
     attachTray: $('attachTray'),
     composerStatus: $('composerStatus'),
+    workspaceBtn: $('workspaceBtn'),
+    workspaceCount: $('workspaceCount'),
+    workspaceModal: $('workspaceModal'),
+    closeWorkspace: $('closeWorkspace'),
+    workspaceEmpty: $('workspaceEmpty'),
+    workspaceFiles: $('workspaceFiles'),
+    workspaceActions: $('workspaceActions'),
+    downloadZipBtn: $('downloadZipBtn'),
+    clearWorkspaceBtn: $('clearWorkspaceBtn'),
+    githubToken: $('githubToken'),
+    githubRepo: $('githubRepo'),
+    pushGithubBtn: $('pushGithubBtn'),
+    githubResult: $('githubResult'),
   };
 
   const coarsePointer = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
@@ -87,7 +104,7 @@
     const lang = String(language || '').toLowerCase();
     const canRun = ['js', 'javascript', 'node'].includes(lang);
     const label = lang || 'text';
-    return `<div class="code-block" data-lang="${escapeHtml(label)}"><div class="code-head"><span class="code-lang">${escapeHtml(label)}</span><div class="code-actions">${canRun ? '<button type="button" class="code-btn run-code">Run</button>' : ''}<button type="button" class="code-btn copy-code">Copy</button></div></div><pre><code>${escapeHtml(code)}</code></pre><div class="code-output" hidden></div></div>`;
+    return `<div class="code-block" data-lang="${escapeHtml(label)}"><div class="code-head"><span class="code-lang">${escapeHtml(label)}</span><div class="code-actions">${canRun ? '<button type="button" class="code-btn run-code">Run</button>' : ''}<button type="button" class="code-btn save-code">Save</button><button type="button" class="code-btn copy-code">Copy</button></div></div><pre><code>${escapeHtml(code)}</code></pre><div class="code-output" hidden></div></div>`;
   }
 
   function renderInline(text, sources) {
@@ -855,6 +872,447 @@
     });
   }
 
+  function loadWorkspace() {
+    try {
+      const raw = localStorage.getItem(WORKSPACE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((file) => file && typeof file.name === 'string' && typeof file.content === 'string')
+        .slice(0, MAX_WORKSPACE_FILES)
+        .map((file) => ({
+          name: file.name.slice(0, 120),
+          content: file.content.slice(0, MAX_WORKSPACE_BYTES),
+          language: typeof file.language === 'string' ? file.language : 'text',
+        }));
+    } catch {
+      return [];
+    }
+  }
+
+  function saveWorkspace() {
+    try {
+      localStorage.setItem(WORKSPACE_KEY, JSON.stringify(state.workspace));
+    } catch {
+      showStatus('Workspace could not be saved in this browser; it is still in memory.', 'error', 3500);
+    }
+  }
+
+  function workspaceByteSize(content) {
+    return new Blob([String(content || '')]).size;
+  }
+
+  function suggestFilename(language, existingNames) {
+    const lang = String(language || '').toLowerCase().replace(/[^a-z0-9+#]/g, '');
+    const map = {
+      js: ['app.js', 'js'],
+      javascript: ['app.js', 'js'],
+      node: ['app.js', 'js'],
+      jsx: ['App.jsx', 'jsx'],
+      ts: ['main.ts', 'ts'],
+      typescript: ['main.ts', 'ts'],
+      tsx: ['App.tsx', 'tsx'],
+      py: ['main.py', 'py'],
+      python: ['main.py', 'py'],
+      html: ['index.html', 'html'],
+      css: ['styles.css', 'css'],
+      json: ['data.json', 'json'],
+      md: ['NOTES.md', 'md'],
+      markdown: ['NOTES.md', 'md'],
+      c: ['main.c', 'c'],
+      cpp: ['main.cpp', 'cpp'],
+      'c++': ['main.cpp', 'cpp'],
+      sh: ['run.sh', 'sh'],
+      bash: ['run.sh', 'sh'],
+      sql: ['query.sql', 'sql'],
+      java: ['Main.java', 'java'],
+      text: ['notes.txt', 'txt'],
+    };
+    const [baseName, ext] = map[lang] || [`main.${lang || 'txt'}`, lang || 'txt'];
+    const dot = baseName.lastIndexOf('.');
+    const stem = dot > 0 ? baseName.slice(0, dot) : baseName;
+    const extension = dot > 0 ? baseName.slice(dot) : '';
+    let candidate = baseName;
+    let counter = 2;
+    while (existingNames.has(candidate)) {
+      candidate = `${stem}-${counter}${extension}`;
+      counter += 1;
+    }
+    return candidate;
+  }
+
+  function normalizeFileName(raw) {
+    const parts = String(raw || '')
+      .trim()
+      .replace(/\\/g, '/')
+      .replace(/^\.?\//, '')
+      .split('/')
+      .filter((part) => part && part !== '.' && part !== '..')
+      .map((part) => part.replace(/[^A-Za-z0-9._ -]/g, '-').replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    const name = parts.join('/');
+    return name && name.length <= 120 ? name : null;
+  }
+
+  function handleSaveCodeBlock(button) {
+    const block = button.closest('.code-block');
+    const codeEl = block && block.querySelector('pre code');
+    if (!codeEl) return;
+    const code = codeEl.textContent || '';
+    const language = block.dataset.lang || 'text';
+    const existingNames = new Set(state.workspace.map((file) => file.name));
+    const suggested = suggestFilename(language, existingNames);
+    const raw = window.prompt('Save this code as which file? (A folder is fine, like src/app.js)', suggested);
+    if (raw === null) return;
+    const name = normalizeFileName(raw);
+    if (!name) {
+      showStatus('Use a file name like app.js or src/app.js.', 'error', 3000);
+      return;
+    }
+    const existing = state.workspace.find((file) => file.name === name);
+    const nextSize = state.workspace.reduce((total, file) => total + (file.name === name ? 0 : workspaceByteSize(file.content)), 0) + workspaceByteSize(code);
+    if (nextSize > MAX_WORKSPACE_BYTES) {
+      showStatus('Workspace is full. Remove a file or clear the workspace first.', 'error', 3500);
+      return;
+    }
+    if (!existing && state.workspace.length >= MAX_WORKSPACE_FILES) {
+      showStatus(`Workspace holds ${MAX_WORKSPACE_FILES} files at a time.`, 'error', 3500);
+      return;
+    }
+    if (existing) {
+      existing.content = code;
+      existing.language = language;
+    } else {
+      state.workspace.push({ name, content: code, language });
+    }
+    saveWorkspace();
+    renderWorkspace();
+    showStatus(`${existing ? 'Updated' : 'Saved'} ${name} in Workspace.`, 'info', 2800);
+  }
+
+  function renderWorkspace() {
+    els.workspaceCount.textContent = String(state.workspace.length);
+    els.workspaceFiles.innerHTML = '';
+    const hasFiles = state.workspace.length > 0;
+    els.workspaceEmpty.hidden = hasFiles;
+    els.workspaceActions.hidden = !hasFiles;
+    for (const file of state.workspace) {
+      const row = document.createElement('div');
+      row.className = 'ws-file';
+      const icon = document.createElement('span');
+      icon.className = 'ws-file-icon';
+      icon.innerHTML = '<svg aria-hidden="true"><use href="#icon-file"></use></svg>';
+      row.appendChild(icon);
+      const info = document.createElement('div');
+      info.className = 'ws-file-info';
+      const name = document.createElement('button');
+      name.type = 'button';
+      name.className = 'ws-file-name';
+      name.textContent = file.name;
+      name.title = `View ${file.name}`;
+      name.addEventListener('click', () => viewWorkspaceFile(file));
+      info.appendChild(name);
+      const meta = document.createElement('span');
+      meta.className = 'ws-file-meta';
+      const lines = file.content.split('\n').length;
+      meta.textContent = `${file.language || 'text'} · ${lines} lines · ${workspaceByteSize(file.content).toLocaleString()} bytes`;
+      info.appendChild(meta);
+      row.appendChild(info);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ws-file-remove';
+      remove.setAttribute('aria-label', `Remove ${file.name} from workspace`);
+      remove.textContent = '×';
+      remove.addEventListener('click', () => {
+        state.workspace = state.workspace.filter((item) => item.name !== file.name);
+        saveWorkspace();
+        renderWorkspace();
+      });
+      row.appendChild(remove);
+      els.workspaceFiles.appendChild(row);
+    }
+  }
+
+  function openWorkspace() {
+    closeSidebar();
+    renderWorkspace();
+    els.workspaceModal.hidden = false;
+    els.closeWorkspace.focus({ preventScroll: true });
+  }
+
+  function closeWorkspaceModal() {
+    els.workspaceModal.hidden = true;
+  }
+
+  function viewWorkspaceFile(file) {
+    closeWorkspaceModal();
+    openSource({
+      group: 'Workspace',
+      title: file.name,
+      heading: `${file.language || 'text'} · ${file.content.split('\n').length} lines`,
+      excerpt: file.content.slice(0, 8000),
+    });
+  }
+
+  function buildWorkspaceReadme() {
+    const names = state.workspace.map((file) => `- \`${file.name}\``).join('\n');
+    return [
+      '# KUJO Workspace',
+      '',
+      'Assembled with KUJO — the merged artificial intelligence of AARPOTECH,',
+      'built from Ricky and Bench Press 2027, Sonny 2.7, and Minty Moe.',
+      '',
+      '## Files',
+      names,
+      '',
+      '## Credit',
+      '',
+      'Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH.',
+      '',
+    ].join('\n');
+  }
+
+  function makeZip(files) {
+    const encoder = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+    const dosDate = (((now.getFullYear() - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+    const parts = [];
+    const central = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const nameBytes = encoder.encode(file.name);
+      const dataBytes = encoder.encode(file.content);
+      const crc = crc32(dataBytes);
+
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataBytes.length, true);
+      lv.setUint32(22, dataBytes.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      parts.push(local, dataBytes);
+
+      const dir = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(dir.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      dir.set(nameBytes, 46);
+      central.push(dir);
+
+      offset += local.length + dataBytes.length;
+    }
+
+    let centralSize = 0;
+    for (const dir of central) centralSize += dir.length;
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    return new Blob([...parts, ...central, end], { type: 'application/zip' });
+  }
+
+  let crcTable = null;
+  function crc32(bytes) {
+    if (!crcTable) {
+      crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n += 1) {
+        let c = n;
+        for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        crcTable[n] = c >>> 0;
+      }
+    }
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i += 1) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function downloadWorkspaceZip() {
+    if (!state.workspace.length) return;
+    const files = state.workspace.map((file) => ({ name: file.name, content: file.content }));
+    if (!files.some((file) => file.name.toLowerCase() === 'readme.md')) {
+      files.unshift({ name: 'KUJO-README.md', content: buildWorkspaceReadme() });
+    }
+    const blob = makeZip(files);
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'kujo-workspace.zip';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    showStatus(`Downloaded kujo-workspace.zip (${files.length} file${files.length === 1 ? '' : 's'}).`, 'info', 3000);
+  }
+
+  function clearWorkspace() {
+    if (!state.workspace.length) return;
+    if (!window.confirm('Clear every file in the Workspace? This cannot be undone.')) return;
+    state.workspace = [];
+    saveWorkspace();
+    renderWorkspace();
+    showStatus('Workspace cleared.', 'info', 2200);
+  }
+
+  function setGithubResult(message, isError, link) {
+    els.githubResult.innerHTML = '';
+    els.githubResult.classList.toggle('is-error', Boolean(isError));
+    els.githubResult.appendChild(document.createTextNode(message));
+    if (link) {
+      els.githubResult.appendChild(document.createTextNode(' '));
+      const anchor = document.createElement('a');
+      anchor.href = link;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.textContent = link.replace(/^https?:\/\//, '');
+      els.githubResult.appendChild(anchor);
+    }
+    els.githubResult.hidden = false;
+  }
+
+  function utf8ToBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  async function pushToGithub() {
+    const token = els.githubToken.value.trim();
+    if (!token) {
+      setGithubResult('Add a GitHub token first.', true);
+      return;
+    }
+    if (!state.workspace.length) {
+      setGithubResult('Add at least one file to the Workspace first.', true);
+      return;
+    }
+    const repoName = (els.githubRepo.value.trim() || 'kujo-build').replace(/\s+/g, '-');
+    if (!/^[A-Za-z0-9._-]+$/.test(repoName)) {
+      setGithubResult('Use letters, numbers, dots, dashes, or underscores for the repository name.', true);
+      return;
+    }
+    const files = state.workspace.map((file) => ({ name: file.name, content: file.content }));
+    if (!files.some((file) => file.name.toLowerCase() === 'readme.md')) {
+      files.unshift({ name: 'README.md', content: buildWorkspaceReadme() });
+    }
+    els.pushGithubBtn.disabled = true;
+    setGithubResult('Talking to GitHub…', false);
+    try {
+      const gh = async (apiPath, options = {}) => {
+        const response = await fetch(`https://api.github.com${apiPath}`, {
+          ...options,
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28',
+            'Content-Type': 'application/json',
+          },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(data.message || `GitHub returned ${response.status}`);
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      };
+
+      const user = await gh('/user');
+      const owner = user.login;
+      let repo = null;
+      let isNew = false;
+      try {
+        repo = await gh(`/repos/${owner}/${repoName}`);
+      } catch (error) {
+        if (error.status !== 404) throw error;
+      }
+      if (!repo) {
+        repo = await gh('/user/repos', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: repoName,
+            private: true,
+            auto_init: false,
+            description: 'Built with KUJO — the AARPOTECH merged artificial intelligence.',
+          }),
+        });
+        isNew = true;
+      }
+
+      let pushed = 0;
+      for (const file of files) {
+        setGithubResult(`Pushing ${pushed + 1} of ${files.length}: ${file.name}…`, false);
+        const encodedPath = file.name.split('/').map(encodeURIComponent).join('/');
+        let sha = null;
+        if (!isNew) {
+          try {
+            const current = await gh(`/repos/${owner}/${repoName}/contents/${encodedPath}`);
+            sha = current.sha;
+          } catch (error) {
+            if (error.status !== 404) throw error;
+          }
+        }
+        const body = {
+          message: `Add ${file.name} — KUJO Workspace`,
+          content: utf8ToBase64(file.content),
+        };
+        if (sha) body.sha = sha;
+        if (!isNew && repo.default_branch) body.branch = repo.default_branch;
+        await gh(`/repos/${owner}/${repoName}/contents/${encodedPath}`, {
+          method: 'PUT',
+          body: JSON.stringify(body),
+        });
+        pushed += 1;
+      }
+
+      const url = repo.html_url || `https://github.com/${owner}/${repoName}`;
+      setGithubResult(`Pushed ${pushed} file${pushed === 1 ? '' : 's'} to`, false, url);
+      els.githubToken.value = '';
+    } catch (error) {
+      let message = error.message || 'GitHub did not answer.';
+      if (error.status === 401) message = 'GitHub did not accept that token. Check it and try again.';
+      if (error.status === 403) message = 'That token is missing permission. It needs Administration: write and Contents: write.';
+      setGithubResult(`Push failed: ${message}`, true);
+    } finally {
+      els.pushGithubBtn.disabled = false;
+    }
+  }
+
   function prepareImage(file) {
     return new Promise((resolve, reject) => {
       if (!file || !file.type.startsWith('image/')) {
@@ -1105,6 +1563,15 @@
     els.topbarNewChat.addEventListener('click', newChat);
     els.librarySearch.addEventListener('input', renderLibrary);
 
+    els.workspaceBtn.addEventListener('click', openWorkspace);
+    els.closeWorkspace.addEventListener('click', closeWorkspaceModal);
+    els.downloadZipBtn.addEventListener('click', downloadWorkspaceZip);
+    els.clearWorkspaceBtn.addEventListener('click', clearWorkspace);
+    els.pushGithubBtn.addEventListener('click', pushToGithub);
+    els.workspaceModal.addEventListener('click', (event) => {
+      if (event.target === els.workspaceModal) closeWorkspaceModal();
+    });
+
     els.opticBtn.addEventListener('click', toggleAttachTray);
     els.cameraBtn.addEventListener('click', () => els.cameraInput.click());
     els.photoBtn.addEventListener('click', () => els.imageInput.click());
@@ -1121,6 +1588,11 @@
     els.speakBtn.addEventListener('click', toggleSpeak);
 
     els.messages.addEventListener('click', (event) => {
+      const saveCode = event.target.closest('.save-code');
+      if (saveCode) {
+        handleSaveCodeBlock(saveCode);
+        return;
+      }
       const copyCode = event.target.closest('.copy-code');
       if (copyCode) {
         const block = copyCode.closest('.code-block');
@@ -1161,6 +1633,10 @@
         closeSource();
         return;
       }
+      if (!els.workspaceModal.hidden) {
+        closeWorkspaceModal();
+        return;
+      }
       if (state.attachTrayOpen) {
         closeAttachTray();
         return;
@@ -1177,9 +1653,11 @@
 
   function init() {
     state.messages = loadStored().filter((message) => !message.error);
+    state.workspace = loadWorkspace();
     bindEvents();
     renderAll();
     renderAttachments();
+    renderWorkspace();
     autoResize();
     updateSpeakUi();
     updateSenses();

@@ -22,7 +22,11 @@ const GEMINI_MODELS = [
   'gemini-2.0-flash',
   'gemini-1.5-flash',
 ].filter(Boolean);
-const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+const RAW_GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+const GEMINI_KEY_MATCH = RAW_GEMINI_KEY.match(/AIza[0-9A-Za-z_-]{20,}/);
+const GEMINI_KEY = GEMINI_KEY_MATCH
+  ? GEMINI_KEY_MATCH[0]
+  : RAW_GEMINI_KEY.trim().replace(/^["']|["']$/g, '');
 
 const GROUP_LABELS = {
   kujo: 'KUJO',
@@ -486,6 +490,24 @@ function localReply(query, sources, options = {}) {
     }
     return `I carry ${knowledge.docs.length} files from your library and answer from them. Right now I'm in **library mode**, so I show you the closest passages instead of reasoning beyond them. With the Gemini key connected, I can also see images, hear your voice, build programs, design systems, and write and run code beside you.`;
   }
+  if (/(write|make|create|build).*(program|script|javascript|js).*(run|runnable)|run it/.test(q)) {
+    return [
+      "I'm in library mode, so I can't generate fresh code from the model yet — but the runner works. Here is a house-warming program to try:",
+      "",
+      "```javascript",
+      "const house = {",
+      "  name: 'KUJO',",
+      "  core: ['survive', 'help', 'no harm'],",
+      "  posture: 'monitor and observe',",
+      "};",
+      "console.log(house.name + ' online — ' + house.posture + '.');",
+      "for (const value of house.core) console.log('  value: ' + value);",
+      "console.log('The runner works, Captain. 6 × 7 =', 6 * 7);",
+      "```",
+      "",
+      "Tap **Run** under the code block to see it run. Connect the Gemini key and I will write fresh programs for you. Tap **Save** on any code block to assemble the file in your Workspace, then download it as a `.zip` or push the project to GitHub.",
+    ].join('\n');
+  }
   if (/(build|code|program|script|design|compile|app|website)/i.test(q)) {
     const plan = "I'm in library mode, so I can't generate fresh code yet — connect the Gemini key and I can write it, check it, and run JavaScript right here.\n\nHere is how I'd approach it from the house's method:\n1. **Name the thing** and who it serves.\n2. **List the parts**: inputs, the core, what it reaches, what it keeps, and the watchdog that checks it.\n3. **Build the smallest working version first**, readable source, standard library first.\n4. **Test it against its own rules**, keep the record, then add the next layer.";
     if (sources.length) {
@@ -613,7 +635,7 @@ function securityHeaders(extra = {}) {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
     'X-Frame-Options': 'SAMEORIGIN',
-    'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
+    'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
     ...extra,
   };
 }
@@ -702,7 +724,8 @@ const server = http.createServer(async (req, res) => {
               : error.message === 'NO_KEY'
                 ? 'no key is connected'
                 : 'the model could not be reached';
-          notice = `Gemini did not answer (${reason}), so this reply comes straight from your files.`;
+          const detail = error && error.message ? ` — ${String(error.message).slice(0, 220)}` : '';
+          notice = `Gemini did not answer (${reason}${detail}), so this reply comes straight from your files.`;
           reply = localReply(query, sources, { hasImage });
         }
       } else {

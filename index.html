@@ -63,6 +63,12 @@
       <path d="M7 3.5h6l4 4v13H7v-17Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
       <path d="M13 3.5v4h4M9.5 12h5M9.5 15.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
     </symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24">
+      <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2h6A2.5 2.5 0 0 1 20.5 9.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
   </svg>
 
   <div class="app">
@@ -110,6 +116,12 @@
       <button class="new-chat sidebar-new" id="sidebarNewChat" type="button">
         <svg aria-hidden="true"><use href="#icon-plus"></use></svg>
         New conversation
+      </button>
+
+      <button class="sidebar-workspace" id="workspaceBtn" type="button">
+        <svg aria-hidden="true"><use href="#icon-folder"></use></svg>
+        <span>Workspace</span>
+        <span class="ws-count" id="workspaceCount">0</span>
       </button>
 
       <div class="library-head">
@@ -268,6 +280,46 @@
       </div>
       <blockquote class="modal-excerpt" id="sourceExcerpt"></blockquote>
       <div class="modal-foot">A passage from the file, shown as the library holds it.</div>
+    </div>
+  </div>
+
+  <div class="modal" id="workspaceModal" hidden role="dialog" aria-modal="true" aria-labelledby="workspaceTitle">
+    <div class="modal-card workspace-card">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Assemble &amp; ship</div>
+          <h2 id="workspaceTitle">Workspace</h2>
+          <div class="modal-heading">Files saved from KUJO's answers, ready for download or GitHub.</div>
+        </div>
+        <button class="icon-btn" id="closeWorkspace" type="button" aria-label="Close workspace">
+          <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="workspace-empty" id="workspaceEmpty">
+        Tap <strong>Save</strong> under any code block KUJO writes, and the file lands here. Then download the whole project as a <code>.zip</code>, or push it straight to GitHub.
+      </div>
+      <div class="workspace-files" id="workspaceFiles" aria-live="polite"></div>
+      <div class="workspace-actions" id="workspaceActions" hidden>
+        <button class="ws-btn primary" id="downloadZipBtn" type="button">
+          <svg aria-hidden="true"><use href="#icon-download"></use></svg>
+          Download .zip
+        </button>
+        <button class="ws-btn" id="clearWorkspaceBtn" type="button">Clear workspace</button>
+      </div>
+
+      <div class="github-push">
+        <div class="eyebrow">Ship to GitHub</div>
+        <p class="github-help">KUJO creates a repository under your GitHub account and adds every workspace file. Use a fine-grained token with <strong>Administration: write</strong> and <strong>Contents: write</strong>. The token stays in this tab and is never saved.</p>
+        <div class="github-fields">
+          <label class="sr-only" for="githubToken">GitHub token</label>
+          <input id="githubToken" type="password" placeholder="GitHub token (github_pat_… or ghp_…)" autocomplete="off" spellcheck="false">
+          <label class="sr-only" for="githubRepo">Repository name</label>
+          <input id="githubRepo" type="text" placeholder="repository name (kujo-build)" autocomplete="off" spellcheck="false">
+          <button class="ws-btn primary" id="pushGithubBtn" type="button">Push to GitHub</button>
+        </div>
+        <div class="github-result" id="githubResult" hidden role="status" aria-live="polite"></div>
+      </div>
     </div>
   </div>
 

@@ -576,6 +576,86 @@ function runJavaScript(code) {
   });
 }
 
+async function diagnoseGemini() {
+  let lastError = null;
+  for (const model of GEMINI_MODELS) {
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: 'Reply with OK.' }] }],
+          generationConfig: { maxOutputTokens: 8, temperature: 0 },
+        }),
+        signal: AbortSignal.timeout(12000),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = data?.error?.message || `HTTP ${response.status}`;
+        const error = new Error(message);
+        error.status = response.status;
+        lastError = error;
+        if (response.status === 400 && /api key/i.test(message)) throw error;
+        if (response.status === 404 || response.status === 400) continue;
+        throw error;
+      }
+      return { model };
+    } catch (error) {
+      lastError = error;
+      if (error.name === 'TimeoutError' || error.name === 'AbortError') break;
+      if (error.status && error.status !== 404 && error.status !== 400) break;
+    }
+  }
+  throw lastError || new Error('No model answered');
+}
+
+async function diagnoseSystems() {
+  const checks = [];
+  const add = (name, ok, detail, level) => {
+    checks.push({ name, ok: Boolean(ok), detail: detail || '', level: level || (ok ? 'ok' : 'error') });
+  };
+
+  add('Server', true, `Node ${process.version} · up ${Math.round(process.uptime())}s`);
+  add('Library index', knowledge.docs.length > 0 && knowledge.chunks.length > 0, `${knowledge.docs.length} files · ${knowledge.chunks.length} passages`);
+
+  const required = ['index.html', 'styles.css', 'app.js', 'server.js'];
+  const missing = required.filter((file) => !fs.existsSync(path.join(ROOT, file)));
+  add('App files', missing.length === 0, missing.length ? `Missing: ${missing.join(', ')}` : 'All app files are present');
+
+  try {
+    const probe = await runJavaScript('console.log(6 * 7)');
+    const ok = probe.ok && probe.exitCode === 0 && String(probe.stdout).trim() === '42';
+    add('JavaScript runner', ok, ok ? 'Executed 6 × 7 = 42' : (probe.error || probe.stderr || `Exited with ${probe.exitCode}`));
+  } catch (error) {
+    add('JavaScript runner', false, error.message || 'Runner failed');
+  }
+
+  if (!GEMINI_KEY) {
+    add('Gemini link', false, 'No Gemini key is connected — running in library mode.', 'warn');
+  } else {
+    try {
+      const probe = await diagnoseGemini();
+      add('Gemini link', true, `${probe.model} answered`);
+    } catch (error) {
+      const status = error.status ? `HTTP ${error.status} — ` : '';
+      add('Gemini link', false, `${status}${error.message || 'No model answered'}`.slice(0, 240));
+    }
+  }
+
+  try {
+    const response = await fetch('https://api.github.com/zen', {
+      headers: { 'User-Agent': 'KUJO-diagnostics' },
+      signal: AbortSignal.timeout(6000),
+    });
+    add('GitHub link', response.ok, response.ok ? 'api.github.com reachable' : `GitHub returned HTTP ${response.status}`);
+  } catch (error) {
+    add('GitHub link', false, error.name === 'TimeoutError' ? 'Timed out reaching GitHub' : 'Not reachable from this server');
+  }
+
+  const ok = checks.every((check) => check.ok || check.level === 'warn');
+  return { ok, checks };
+}
+
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
@@ -658,6 +738,16 @@ const server = http.createServer(async (req, res) => {
         runner: ['javascript'],
       },
     });
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/diagnose') {
+    try {
+      const report = await diagnoseSystems();
+      sendJson(res, 200, report);
+    } catch (error) {
+      sendJson(res, 500, { ok: false, checks: [{ name: 'Server diagnostic', ok: false, level: 'error', detail: error.message || 'Diagnostic failed' }] });
+    }
     return;
   }
 

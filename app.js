@@ -20,6 +20,7 @@
     pending: false,
     attachments: [],
     workspace: [],
+    diagnostic: null,
     listening: false,
     attachTrayOpen: false,
     speakReplies: localStorage.getItem(SPEAK_KEY) === '1' && speechSupported,
@@ -83,6 +84,12 @@
     githubRepo: $('githubRepo'),
     pushGithubBtn: $('pushGithubBtn'),
     githubResult: $('githubResult'),
+    diagnoseBtn: $('diagnoseBtn'),
+    diagnosticModal: $('diagnosticModal'),
+    closeDiagnostic: $('closeDiagnostic'),
+    diagnosticSummary: $('diagnosticSummary'),
+    diagnosticList: $('diagnosticList'),
+    rerunDiagnostic: $('rerunDiagnostic'),
   };
 
   const coarsePointer = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
@@ -693,7 +700,7 @@
   }
 
   function updateSenses() {
-    const live = state.health && state.health.provider === 'gemini';
+    const live = state.health && state.health.provider === 'gemini' && !state.health.keyInvalid;
     els.senseOptic.textContent = live ? 'Live' : 'Key needed';
     els.senseOptic.closest('.sense').classList.toggle('is-off', !live);
     els.senseVoice.textContent = SpeechRecognitionCtor ? 'Ready' : 'Type only';
@@ -717,11 +724,17 @@
     }
 
     els.docCount.textContent = String(state.docs.length);
-    const isLive = health.provider === 'gemini';
+    const keyInvalid = Boolean(health.keyInvalid);
+    const isLive = health.provider === 'gemini' && !keyInvalid;
     els.modeCard.className = `mode-card ${isLive ? 'is-live' : 'is-library'}`;
     els.statusPill.className = `status-pill ${isLive ? 'is-live' : 'is-library'}`;
 
-    if (isLive) {
+    if (keyInvalid) {
+      els.modeTitle.textContent = 'Key not accepted';
+      els.modeSub.textContent = 'Gemini rejected the key · check it in FreeMilk';
+      els.statusText.textContent = 'Key issue';
+      els.modeHint.innerHTML = `KUJO's Gemini key was rejected. Re-enter a valid key in FreeMilk, then run <strong>self-diagnostic</strong> or reload. The library and code runner still work.`;
+    } else if (isLive) {
       const model = health.model || 'Gemini';
       els.modeTitle.textContent = 'Neural link live';
       els.modeSub.textContent = `${model} · ${state.docs.length} files indexed`;
@@ -1537,6 +1550,133 @@
     }
   }
 
+  async function collectDiagnostic() {
+    const checks = [];
+    const add = (name, ok, detail, level) => {
+      checks.push({ name, ok: Boolean(ok), detail: detail || '', level: level || (ok ? 'ok' : 'error') });
+    };
+
+    let canvasOk = false;
+    try {
+      canvasOk = Boolean(window.FileReader && document.createElement('canvas').getContext);
+    } catch {
+      canvasOk = false;
+    }
+    add('Optic (browser)', canvasOk, canvasOk ? 'Camera, photo, and image attachments are ready' : 'Image reading is unavailable in this browser');
+
+    add('Voice input', Boolean(SpeechRecognitionCtor), SpeechRecognitionCtor ? 'Browser dictation is ready' : 'Use the keyboard dictation key', SpeechRecognitionCtor ? 'ok' : 'warn');
+    add('Speech output', speechSupported, speechSupported ? (state.speakReplies ? 'Speech is on' : 'Speech is available (currently off)') : 'Not available in this browser', speechSupported ? 'ok' : 'warn');
+
+    let storageOk = false;
+    try {
+      localStorage.setItem('kujo.diag', '1');
+      storageOk = localStorage.getItem('kujo.diag') === '1';
+      localStorage.removeItem('kujo.diag');
+    } catch {
+      storageOk = false;
+    }
+    add('Browser storage', storageOk, storageOk ? `Chat and workspace persistence ready · ${state.workspace.length} workspace file${state.workspace.length === 1 ? '' : 's'}` : 'Storage unavailable; the chat stays in memory', storageOk ? 'ok' : 'warn');
+
+    try {
+      const response = await fetch('/api/diagnose', { headers: { Accept: 'application/json' } });
+      const data = await response.json();
+      if (Array.isArray(data.checks)) {
+        for (const check of data.checks) {
+          add(String(check.name || 'Check'), Boolean(check.ok), String(check.detail || ''), check.level === 'warn' ? 'warn' : check.ok ? 'ok' : 'error');
+        }
+      } else {
+        add('Server diagnostic', false, 'The server returned no diagnostic report');
+      }
+    } catch {
+      add('Server diagnostic', false, 'The server diagnostic did not answer');
+    }
+
+    return { ok: checks.every((check) => check.ok || check.level === 'warn'), checks };
+  }
+
+  function renderDiagnostic() {
+    const report = state.diagnostic;
+    els.diagnosticList.innerHTML = '';
+    if (!report) {
+      els.diagnosticSummary.textContent = 'No diagnostic has run yet.';
+      return;
+    }
+    const checks = Array.isArray(report.checks) ? report.checks : [];
+    const errors = checks.filter((check) => !check.ok && check.level !== 'warn').length;
+    const warnings = checks.filter((check) => !check.ok && check.level === 'warn').length;
+    if (errors) {
+      els.diagnosticSummary.textContent = `${errors} issue${errors === 1 ? '' : 's'} found${warnings ? ` · ${warnings} note${warnings === 1 ? '' : 's'}` : ''}`;
+    } else if (warnings) {
+      els.diagnosticSummary.textContent = `Core systems are up · ${warnings} note${warnings === 1 ? '' : 's'}`;
+    } else {
+      els.diagnosticSummary.textContent = 'All systems go';
+    }
+    for (const check of checks) {
+      const row = document.createElement('div');
+      row.className = `diag-row ${check.ok ? 'ok' : check.level === 'warn' ? 'warn' : 'error'}`;
+      const dot = document.createElement('span');
+      dot.className = 'diag-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      row.appendChild(dot);
+      const info = document.createElement('div');
+      info.className = 'diag-info';
+      const name = document.createElement('span');
+      name.className = 'diag-name';
+      name.textContent = `${check.ok ? 'OK' : check.level === 'warn' ? 'NOTE' : 'ISSUE'} · ${check.name}`;
+      info.appendChild(name);
+      if (check.detail) {
+        const detail = document.createElement('span');
+        detail.className = 'diag-detail';
+        detail.textContent = check.detail;
+        info.appendChild(detail);
+      }
+      row.appendChild(info);
+      els.diagnosticList.appendChild(row);
+    }
+  }
+
+  async function runDiagnostic(options = {}) {
+    const { silent = false, boot = false } = options;
+    if (!silent) {
+      closeSidebar();
+      els.diagnosticModal.hidden = false;
+      els.diagnosticSummary.textContent = "Checking KUJO's systems…";
+      els.diagnosticList.innerHTML = '<div class="diag-loading">Running checks…</div>';
+      els.closeDiagnostic.focus({ preventScroll: true });
+    }
+    const report = await collectDiagnostic();
+    state.diagnostic = report;
+    const geminiCheck = report.checks.find((check) => check.name === 'Gemini link');
+    if (geminiCheck && state.health && state.health.provider === 'gemini') {
+      const invalid = !geminiCheck.ok && geminiCheck.level !== 'warn';
+      if (Boolean(state.health.keyInvalid) !== invalid) {
+        state.health.keyInvalid = invalid;
+        applyHealth();
+      }
+    }
+    if (!silent) {
+      renderDiagnostic();
+    } else if (boot) {
+      const issue = report.checks.find((check) => !check.ok && check.level !== 'warn');
+      if (issue) {
+        showStatus(`Boot diagnostic: ${issue.name} — ${issue.detail}`, 'error', 6500);
+      }
+    }
+    return report;
+  }
+
+  function openDiagnostic() {
+    runDiagnostic();
+  }
+
+  function closeDiagnosticModal() {
+    els.diagnosticModal.hidden = true;
+  }
+
+  async function bootDiagnostic() {
+    await runDiagnostic({ silent: true, boot: true });
+  }
+
   function bindEvents() {
     els.composer.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -1570,6 +1710,13 @@
     els.pushGithubBtn.addEventListener('click', pushToGithub);
     els.workspaceModal.addEventListener('click', (event) => {
       if (event.target === els.workspaceModal) closeWorkspaceModal();
+    });
+
+    els.diagnoseBtn.addEventListener('click', openDiagnostic);
+    els.closeDiagnostic.addEventListener('click', closeDiagnosticModal);
+    els.rerunDiagnostic.addEventListener('click', () => runDiagnostic());
+    els.diagnosticModal.addEventListener('click', (event) => {
+      if (event.target === els.diagnosticModal) closeDiagnosticModal();
     });
 
     els.opticBtn.addEventListener('click', toggleAttachTray);
@@ -1637,6 +1784,10 @@
         closeWorkspaceModal();
         return;
       }
+      if (!els.diagnosticModal.hidden) {
+        closeDiagnosticModal();
+        return;
+      }
       if (state.attachTrayOpen) {
         closeAttachTray();
         return;
@@ -1661,7 +1812,7 @@
     autoResize();
     updateSpeakUi();
     updateSenses();
-    loadHealth();
+    loadHealth().then(() => bootDiagnostic());
   }
 
   init();

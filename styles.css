@@ -398,6 +398,38 @@ a {
   border-radius: 999px;
 }
 
+.diagnose-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 36px;
+  margin-bottom: 12px;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.diagnose-btn:hover {
+  color: var(--mint);
+  background: var(--mint-soft);
+  border-color: var(--line-strong);
+}
+
+.diagnose-btn svg {
+  width: 15px;
+  height: 15px;
+  color: var(--mint);
+}
+
 .library-head {
   display: flex;
   align-items: flex-end;
@@ -1883,6 +1915,81 @@ a {
 .github-result a {
   color: var(--mint);
   font-weight: 600;
+}
+
+.diagnostic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.diag-loading {
+  padding: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  background: rgba(123, 247, 192, 0.04);
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+}
+
+.diag-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 11px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+.diag-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--mint-strong);
+  box-shadow: 0 0 10px rgba(63, 227, 154, 0.55);
+}
+
+.diag-row.warn .diag-dot {
+  background: var(--amber);
+  box-shadow: 0 0 10px rgba(255, 207, 117, 0.45);
+}
+
+.diag-row.error .diag-dot {
+  background: var(--danger);
+  box-shadow: 0 0 10px rgba(255, 154, 154, 0.45);
+}
+
+.diag-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.diag-name {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.diag-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.diag-row.error .diag-detail {
+  color: #ffc9c9;
+}
+
+.diag-row.warn .diag-detail {
+  color: #ffe1a8;
 }
 
 .noscript-note {

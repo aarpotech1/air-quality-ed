@@ -69,6 +69,9 @@
     <symbol id="icon-download" viewBox="0 0 24 24">
       <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="icon-pulse" viewBox="0 0 24 24">
+      <path d="M3 12h4l2.2-6 4.1 12 2.2-6H21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
   </svg>
 
   <div class="app">
@@ -112,6 +115,11 @@
           <span class="sense-state" id="senseRunner">JS</span>
         </div>
       </div>
+
+      <button class="diagnose-btn" id="diagnoseBtn" type="button">
+        <svg aria-hidden="true"><use href="#icon-pulse"></use></svg>
+        Run self-diagnostic
+      </button>
 
       <button class="new-chat sidebar-new" id="sidebarNewChat" type="button">
         <svg aria-hidden="true"><use href="#icon-plus"></use></svg>
@@ -319,6 +327,25 @@
           <button class="ws-btn primary" id="pushGithubBtn" type="button">Push to GitHub</button>
         </div>
         <div class="github-result" id="githubResult" hidden role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="diagnosticModal" hidden role="dialog" aria-modal="true" aria-labelledby="diagnosticTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Watchdog</div>
+          <h2 id="diagnosticTitle">Self-diagnostic</h2>
+          <div class="modal-heading" id="diagnosticSummary">Checking KUJO's systems…</div>
+        </div>
+        <button class="icon-btn" id="closeDiagnostic" type="button" aria-label="Close diagnostic">
+          <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+      <div class="diagnostic-list" id="diagnosticList" aria-live="polite"></div>
+      <div class="workspace-actions">
+        <button class="ws-btn primary" id="rerunDiagnostic" type="button">Run again</button>
       </div>
     </div>
   </div>

@@ -14,8 +14,16 @@ them reports its true state in the sidebar and in the self-diagnostic.
   downscaled and carried to the reasoning driver as image data.
 - VOICE DRIVER — browser speech-to-text dictation into the composer;
   the keyboard's dictation key is the fallback everywhere.
-- SPEECH DRIVER — browser speech synthesis, reading KUJO's replies
-  aloud when the speaker button is on.
+- SPEECH DRIVER / KUJO'S OWN VOICE — open-source speech synthesis on
+  the server. English uses Piper (Open Home Foundation, GPL-3.0, voice
+  en_US-lessac-medium) when its model is present; eSpeak NG (GPL-3.0)
+  is the always-there fallback and the voice for Spanish (es) and
+  Portuguese (pt-br). The browser's own speech synthesizer is only the
+  last fallback.
+- LANGUAGE DRIVER — English, Spanish, and Portuguese. The language
+  picker in the sidebar sets the reply language and the voice language;
+  KUJO answers in the Captain's language and translates file excerpts
+  faithfully.
 - RUNNER DRIVER — the JavaScript runner: executes a code block on the
   preview server with a five-second limit and returns stdout, stderr,
   and the exit code.

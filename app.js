@@ -3,6 +3,7 @@
 (() => {
   const STORAGE_KEY = 'kujo.chat.v1';
   const SPEAK_KEY = 'kujo.speak';
+  const LANGUAGE_KEY = 'kujo.lang';
   const WORKSPACE_KEY = 'kujo.workspace.v1';
   const MAX_STORED = 40;
   const MAX_INPUT_HEIGHT = 160;
@@ -27,7 +28,9 @@
     isAddon: false,
     listening: false,
     attachTrayOpen: false,
-    speakReplies: localStorage.getItem(SPEAK_KEY) === '1' && speechSupported,
+    voiceAudio: null,
+    language: ['en', 'es', 'pt'].includes(localStorage.getItem(LANGUAGE_KEY)) ? localStorage.getItem(LANGUAGE_KEY) : 'en',
+    speakReplies: localStorage.getItem(SPEAK_KEY) === '1',
   };
 
   const $ = (id) => document.getElementById(id);
@@ -571,28 +574,76 @@
     return out.length > 900 ? out.slice(0, 900).trimEnd() + '…' : out;
   }
 
-  function speakReply(text) {
-    if (!speechSupported || !state.speakReplies) return;
-    const spoken = stripForSpeech(text);
-    if (!spoken) return;
+  function stopSpeech() {
+    if (state.voiceAudio) {
+      try {
+        state.voiceAudio.pause();
+        if (state.voiceAudio.src && state.voiceAudio.src.startsWith('blob:')) URL.revokeObjectURL(state.voiceAudio.src);
+      } catch {
+        // Audio cleanup is best-effort.
+      }
+      state.voiceAudio = null;
+    }
+    if (speechSupported) {
+      try { window.speechSynthesis.cancel(); } catch { /* optional */ }
+    }
+  }
+
+  function browserSpeak(spoken) {
+    if (!speechSupported) return;
     try {
-      window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(spoken);
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const preferred = voices.find((voice) => /^en/i.test(voice.lang) && /google|samantha|daniel|alex|ava|allison/i.test(voice.name))
+      const langCode = state.language === 'es' ? 'es' : state.language === 'pt' ? 'pt' : 'en';
+      const preferred = voices.find((voice) => voice.lang.toLowerCase().startsWith(langCode))
         || voices.find((voice) => /^en/i.test(voice.lang));
       if (preferred) {
         utterance.voice = preferred;
         utterance.lang = preferred.lang;
       } else {
-        utterance.lang = navigator.language || 'en-US';
+        utterance.lang = state.language === 'es' ? 'es-ES' : state.language === 'pt' ? 'pt-BR' : (navigator.language || 'en-US');
       }
       utterance.rate = 1;
       utterance.pitch = 0.95;
       window.speechSynthesis.speak(utterance);
     } catch {
-      // Speech is a convenience; a browser refusing it never blocks the conversation.
+      // Browser speech is only a fallback.
     }
+  }
+
+  async function speakReply(text) {
+    if (!state.speakReplies) return;
+    const spoken = stripForSpeech(text);
+    if (!spoken) return;
+    stopSpeech();
+    try {
+      const response = await fetch('/api/speech', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: spoken, language: state.language }),
+      });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (!state.speakReplies) return;
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        state.voiceAudio = audio;
+        audio.addEventListener('ended', () => {
+          URL.revokeObjectURL(url);
+          if (state.voiceAudio === audio) state.voiceAudio = null;
+        }, { once: true });
+        try {
+          await audio.play();
+          return;
+        } catch {
+          URL.revokeObjectURL(url);
+          if (state.voiceAudio === audio) state.voiceAudio = null;
+        }
+      }
+    } catch {
+      // Fall back to browser speech below.
+    }
+    if (state.speakReplies) browserSpeak(spoken);
   }
 
   async function requestReply() {
@@ -604,7 +655,7 @@
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: historyPayload() }),
+        body: JSON.stringify({ messages: historyPayload(), language: state.language }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data || !data.ok) {
@@ -669,7 +720,7 @@
       clearAddonContext();
     }
     if ((!content && !attachments.length) || state.pending) return;
-    if (speechSupported) window.speechSynthesis.cancel();
+    stopSpeech();
     els.input.value = '';
     autoResize();
     state.attachments = [];
@@ -720,7 +771,7 @@
 
   function newChat() {
     if (state.pending) return;
-    if (speechSupported) window.speechSynthesis.cancel();
+    stopSpeech();
     state.messages = [];
     state.attachments = [];
     save();
@@ -741,7 +792,7 @@
     els.senseOptic.closest('.sense').classList.toggle('is-off', !live);
     els.senseVoice.textContent = SpeechRecognitionCtor ? 'Ready' : 'Type only';
     els.senseVoice.closest('.sense').classList.toggle('is-off', !SpeechRecognitionCtor);
-    els.senseSpeech.textContent = state.speakReplies && speechSupported ? 'On' : 'Off';
+    els.senseSpeech.textContent = state.speakReplies ? 'On' : 'Off';
     els.senseSpeech.closest('.sense').classList.toggle('is-off', !state.speakReplies);
     els.senseRunner.textContent = 'JS·Py·C';
     els.senseRunner.closest('.sense').classList.remove('is-off');
@@ -1621,29 +1672,42 @@
   }
 
   function updateSpeakUi() {
-    const on = state.speakReplies && speechSupported;
+    const on = state.speakReplies;
     els.speakBtn.classList.toggle('is-on', on);
     els.speakBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    els.speakBtn.title = on ? 'Speech is on — tap to mute' : 'Speech — read replies aloud';
+    els.speakBtn.title = on ? "KUJO's open-source voice is on — tap to mute" : "Speech — hear KUJO's open-source voice";
     const icon = els.speakBtn.querySelector('use');
     if (icon) icon.setAttribute('href', on ? '#icon-speaker' : '#icon-speaker-off');
     updateSenses();
   }
 
   function toggleSpeak() {
-    if (!speechSupported) {
-      showStatus('Speech output is not available in this browser.', 'error', 3500);
-      return;
-    }
     state.speakReplies = !state.speakReplies;
     try { localStorage.setItem(SPEAK_KEY, state.speakReplies ? '1' : '0'); } catch { /* optional */ }
     if (!state.speakReplies) {
-      try { window.speechSynthesis.cancel(); } catch { /* optional */ }
+      stopSpeech();
       showStatus('Speech is off.', 'info', 1800);
     } else {
-      showStatus('Speech is on — KUJO will read his replies aloud.', 'info', 2500);
+      showStatus("Speech is on — KUJO will speak with his own open-source voice.", 'info', 2800);
     }
     updateSpeakUi();
+  }
+
+  function setLanguage(language) {
+    const code = ['en', 'es', 'pt'].includes(language) ? language : 'en';
+    state.language = code;
+    try { localStorage.setItem(LANGUAGE_KEY, code); } catch { /* optional */ }
+    updateLanguageUi();
+    const labels = { en: 'English', es: 'Español', pt: 'Português' };
+    showStatus(`Language set to ${labels[code]}.`, 'info', 2000);
+  }
+
+  function updateLanguageUi() {
+    document.querySelectorAll('.lang-btn').forEach((button) => {
+      const on = button.dataset.lang === state.language;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   async function runCode(button) {
@@ -1709,7 +1773,7 @@
     add('Optic (browser)', canvasOk, canvasOk ? 'Camera, photo, and image attachments are ready' : 'Image reading is unavailable in this browser');
 
     add('Voice input', Boolean(SpeechRecognitionCtor), SpeechRecognitionCtor ? 'Browser dictation is ready' : 'Use the keyboard dictation key', SpeechRecognitionCtor ? 'ok' : 'warn');
-    add('Speech output', speechSupported, speechSupported ? (state.speakReplies ? 'Speech is on' : 'Speech is available (currently off)') : 'Not available in this browser', speechSupported ? 'ok' : 'warn');
+    add('Speech output', true, state.speakReplies ? "KUJO's open-source voice is on" : "KUJO's open-source voice is ready (currently off)", 'ok');
 
     let storageOk = false;
     try {
@@ -2101,6 +2165,9 @@
 
     els.voiceBtn.addEventListener('click', toggleVoice);
     els.speakBtn.addEventListener('click', toggleSpeak);
+    document.querySelectorAll('.lang-btn').forEach((button) => {
+      button.addEventListener('click', () => setLanguage(button.dataset.lang || 'en'));
+    });
 
     els.messages.addEventListener('click', (event) => {
       const saveCode = event.target.closest('.save-code');
@@ -2184,6 +2251,7 @@
     renderWorkspace();
     autoResize();
     updateSpeakUi();
+    updateLanguageUi();
     updateSenses();
     loadHealth().then(() => bootDiagnostic());
   }

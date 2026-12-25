@@ -281,6 +281,56 @@ a {
   color: var(--muted);
 }
 
+.lang-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 7px 9px 7px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.lang-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.lang-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.lang-btn {
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.lang-btn:hover {
+  color: var(--mint);
+  border-color: var(--line-strong);
+}
+
+.lang-btn.is-on {
+  color: #052116;
+  background: var(--mint);
+  border-color: transparent;
+}
+
 .new-chat {
   display: inline-flex;
   align-items: center;

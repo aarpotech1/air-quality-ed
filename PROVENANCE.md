@@ -61,6 +61,18 @@ into `chat/knowledge/` so the deployed KUJO carries the library with him.
   carried there; KUJO's own server uses no third-party npm packages.
 - **SCOWL** word list — credited in Bench Press 2027 under its own
   permissive copyright (`SCOWL-COPYRIGHT.txt`).
+- **Piper TTS** — open-source neural text-to-speech from the Open Home
+  Foundation, GPL-3.0. KUJO's English voice uses `en_US-lessac-medium`
+  from `rhasspy/piper-voices` under that voice's model card.
+  https://github.com/OHF-Voice/piper1-gpl
+- **eSpeak NG** — open-source formant speech synthesizer, GPL-3.0,
+  used as the voice fallback for English and as KUJO's Spanish and
+  Brazilian Portuguese voice. https://github.com/espeak-ng/espeak-ng
+- **Free/open-source speech-to-text surveyed** — Vosk (Apache-2.0) and
+  whisper.cpp (MIT) are the open-source recognition options checked for
+  a future fully local ear; KUJO keeps browser/phone dictation now so
+  the phone's own microphone permission and keyboard can handle it.
+  https://github.com/alphacep/vosk-api · https://github.com/ggml-org/whisper.cpp
 
 The deployed KUJO image uses the pinned base image `node:22-slim` and
 no other packages. Open-source works keep their own licenses and

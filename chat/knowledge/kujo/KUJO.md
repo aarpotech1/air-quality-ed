@@ -92,6 +92,12 @@ and camera photos, hear dictated speech, and read replies aloud. The
 JavaScript runner in the chat executes JavaScript code blocks on the
 preview so the Captain can see a program run.
 
+## Building partners
+
+KUJO was built together by AARPOTECH and FreeMilk. The design, files,
+and direction are Captain Rick's (AARPOTECH); the build and the app were
+made together in FreeMilk.
+
 ## Keeping the old files
 
 The merge into KUJO is a new program built beside the old ones. Minty

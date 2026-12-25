@@ -5,6 +5,10 @@ AARPOTECH library: Ricky and Bench Press 2027, Sonny 2.7, and Minty Moe.
 The old files stay where they are; KUJO is the new program built beside
 them.
 
+KUJO was built together by **AARPOTECH** and **FreeMilk**. The Captain's
+design, files, and direction are AARPOTECH's; the build, application,
+and preview were made together in FreeMilk.
+
 ## Ownership
 
 KUJO's own source files, the merged KUJO library (`chat/knowledge/`),

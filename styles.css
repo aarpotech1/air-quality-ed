@@ -430,6 +430,27 @@ a {
   color: var(--mint);
 }
 
+.sidebar-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.sidebar-tools .diagnose-btn {
+  min-height: 34px;
+  margin-bottom: 0;
+  padding: 0 6px;
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  gap: 5px;
+}
+
+.sidebar-tools .diagnose-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
 .library-head {
   display: flex;
   align-items: flex-end;
@@ -1917,6 +1938,164 @@ a {
   font-weight: 600;
 }
 
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.check-row input {
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--mint-strong);
+}
+
+.github-import {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.github-import-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.plans {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.plan-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.plan-info {
+  min-width: 0;
+}
+
+.plan-name {
+  display: block;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.plan-desc {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.plan-buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.plan-price {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--mint);
+  white-space: nowrap;
+}
+
+.plan-buy .ws-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.pricing-note {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.pricing-note.is-warn {
+  color: var(--amber);
+}
+
+.addon-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 900px;
+  margin: 0 auto 8px;
+  padding: 7px 9px 7px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-soft);
+  background: rgba(123, 247, 192, 0.06);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+}
+
+.addon-context-label {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+.addon-context-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.addon-context-clear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  padding: 0;
+  font-size: 15px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.addon-mode .sidebar {
+  display: none;
+}
+
+.addon-mode .app {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.addon-mode .topbar {
+  display: none;
+}
+
 .diagnostic-list {
   display: flex;
   flex-direction: column;
@@ -2223,6 +2402,22 @@ a {
 
   .github-fields .ws-btn {
     width: 100%;
+  }
+
+  .github-import-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .plan-buy {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }
 

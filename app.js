@@ -12,6 +12,8 @@
   const MAX_WORKSPACE_BYTES = 500000;
   const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
   const speechSupported = 'speechSynthesis' in window;
+  const RUNNABLE_LANGUAGES = ['js', 'javascript', 'node', 'python', 'python3', 'py', 'c', 'cpp', 'c++'];
+  const COMPILED_LANGUAGES = ['c', 'cpp', 'c++'];
 
   const state = {
     messages: [],
@@ -21,6 +23,8 @@
     attachments: [],
     workspace: [],
     diagnostic: null,
+    addonContext: '',
+    isAddon: false,
     listening: false,
     attachTrayOpen: false,
     speakReplies: localStorage.getItem(SPEAK_KEY) === '1' && speechSupported,
@@ -90,6 +94,24 @@
     diagnosticSummary: $('diagnosticSummary'),
     diagnosticList: $('diagnosticList'),
     rerunDiagnostic: $('rerunDiagnostic'),
+    benchBtn: $('benchBtn'),
+    benchModal: $('benchModal'),
+    closeBench: $('closeBench'),
+    benchSummary: $('benchSummary'),
+    benchList: $('benchList'),
+    runBenchBtn: $('runBenchBtn'),
+    payBtn: $('payBtn'),
+    paymentModal: $('paymentModal'),
+    closePayment: $('closePayment'),
+    plans: $('plans'),
+    pricingNote: $('pricingNote'),
+    paymentResult: $('paymentResult'),
+    addonContext: $('addonContext'),
+    addonContextText: $('addonContextText'),
+    clearAddonContext: $('clearAddonContext'),
+    githubPr: $('githubPr'),
+    githubImportRepo: $('githubImportRepo'),
+    importGithubBtn: $('importGithubBtn'),
   };
 
   const coarsePointer = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
@@ -109,9 +131,10 @@
 
   function codeBlockHtml(language, code) {
     const lang = String(language || '').toLowerCase();
-    const canRun = ['js', 'javascript', 'node'].includes(lang);
+    const canRun = RUNNABLE_LANGUAGES.includes(lang);
     const label = lang || 'text';
-    return `<div class="code-block" data-lang="${escapeHtml(label)}"><div class="code-head"><span class="code-lang">${escapeHtml(label)}</span><div class="code-actions">${canRun ? '<button type="button" class="code-btn run-code">Run</button>' : ''}<button type="button" class="code-btn save-code">Save</button><button type="button" class="code-btn copy-code">Copy</button></div></div><pre><code>${escapeHtml(code)}</code></pre><div class="code-output" hidden></div></div>`;
+    const runLabel = COMPILED_LANGUAGES.includes(lang) ? 'Build &amp; Run' : 'Run';
+    return `<div class="code-block" data-lang="${escapeHtml(label)}"><div class="code-head"><span class="code-lang">${escapeHtml(label)}</span><div class="code-actions">${canRun ? `<button type="button" class="code-btn run-code">${runLabel}</button>` : ''}<button type="button" class="code-btn save-code">Save</button><button type="button" class="code-btn copy-code">Copy</button></div></div><pre><code>${escapeHtml(code)}</code></pre><div class="code-output" hidden></div></div>`;
   }
 
   function renderInline(text, sources) {
@@ -599,6 +622,15 @@
       save();
       renderAll();
       speakReply(data.reply);
+      if (state.isAddon) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'kujo:reply', text: data.reply, sources: data.sources || [] }, '*');
+          }
+        } catch {
+          // Parent bridge is optional.
+        }
+      }
     } catch (error) {
       removeTyping();
       state.messages.push({
@@ -632,6 +664,10 @@
   function sendMessage(text) {
     const content = String(text || '').trim();
     const attachments = state.attachments.slice();
+    if (state.addonContext && attachments.length < MAX_ATTACHMENTS) {
+      attachments.push({ kind: 'text', name: 'Essence Browser context', text: state.addonContext });
+      clearAddonContext();
+    }
     if ((!content && !attachments.length) || state.pending) return;
     if (speechSupported) window.speechSynthesis.cancel();
     els.input.value = '';
@@ -707,7 +743,7 @@
     els.senseVoice.closest('.sense').classList.toggle('is-off', !SpeechRecognitionCtor);
     els.senseSpeech.textContent = state.speakReplies && speechSupported ? 'On' : 'Off';
     els.senseSpeech.closest('.sense').classList.toggle('is-off', !state.speakReplies);
-    els.senseRunner.textContent = 'JS';
+    els.senseRunner.textContent = 'JS·Py·C';
     els.senseRunner.closest('.sense').classList.remove('is-off');
   }
 
@@ -730,10 +766,10 @@
     els.statusPill.className = `status-pill ${isLive ? 'is-live' : 'is-library'}`;
 
     if (keyInvalid) {
-      els.modeTitle.textContent = 'Key not accepted';
-      els.modeSub.textContent = 'Gemini rejected the key · check it in FreeMilk';
-      els.statusText.textContent = 'Key issue';
-      els.modeHint.innerHTML = `KUJO's Gemini key was rejected. Re-enter a valid key in FreeMilk, then run <strong>self-diagnostic</strong> or reload. The library and code runner still work.`;
+      els.modeTitle.textContent = 'Library mode';
+      els.modeSub.textContent = 'No model connected · files and runner ready';
+      els.statusText.textContent = 'Library mode';
+      els.modeHint.innerHTML = `KUJO is running from the library — files, workspace, and the JavaScript, Python, C, and C++ runners all work. A model key can be connected later; it is optional.`;
     } else if (isLive) {
       const model = health.model || 'Gemini';
       els.modeTitle.textContent = 'Neural link live';
@@ -1288,13 +1324,25 @@
       }
 
       let pushed = 0;
+      let baseBranch = repo.default_branch || 'master';
+      let commitBranch = baseBranch;
+      let prBranch = null;
+      if (!isNew && els.githubPr.checked) {
+        const ref = await gh(`/repos/${owner}/${repoName}/git/ref/heads/${encodeURIComponent(baseBranch)}`);
+        prBranch = `kujo/workspace-${Date.now()}`;
+        await gh(`/repos/${owner}/${repoName}/git/refs`, {
+          method: 'POST',
+          body: JSON.stringify({ ref: `refs/heads/${prBranch}`, sha: ref.object.sha }),
+        });
+        commitBranch = prBranch;
+      }
       for (const file of files) {
         setGithubResult(`Pushing ${pushed + 1} of ${files.length}: ${file.name}…`, false);
         const encodedPath = file.name.split('/').map(encodeURIComponent).join('/');
         let sha = null;
         if (!isNew) {
           try {
-            const current = await gh(`/repos/${owner}/${repoName}/contents/${encodedPath}`);
+            const current = await gh(`/repos/${owner}/${repoName}/contents/${encodedPath}?ref=${encodeURIComponent(commitBranch)}`);
             sha = current.sha;
           } catch (error) {
             if (error.status !== 404) throw error;
@@ -1305,7 +1353,7 @@
           content: utf8ToBase64(file.content),
         };
         if (sha) body.sha = sha;
-        if (!isNew && repo.default_branch) body.branch = repo.default_branch;
+        if (!isNew) body.branch = commitBranch;
         await gh(`/repos/${owner}/${repoName}/contents/${encodedPath}`, {
           method: 'PUT',
           body: JSON.stringify(body),
@@ -1313,8 +1361,21 @@
         pushed += 1;
       }
 
-      const url = repo.html_url || `https://github.com/${owner}/${repoName}`;
-      setGithubResult(`Pushed ${pushed} file${pushed === 1 ? '' : 's'} to`, false, url);
+      if (prBranch && !isNew) {
+        const pr = await gh(`/repos/${owner}/${repoName}/pulls`, {
+          method: 'POST',
+          body: JSON.stringify({
+            title: 'KUJO Workspace update',
+            head: prBranch,
+            base: baseBranch,
+            body: 'This update was assembled in KUJO Workspace and pushed with the Captain\'s review before merging.\n\nMinty Moe, by Richard Dale Medcoff Jr., AARPOTECH.',
+          }),
+        });
+        setGithubResult(`Opened pull request #${pr.number} in`, false, pr.html_url || `https://github.com/${owner}/${repoName}/pulls`);
+      } else {
+        const url = repo.html_url || `https://github.com/${owner}/${repoName}`;
+        setGithubResult(`Pushed ${pushed} file${pushed === 1 ? '' : 's'} to`, false, url);
+      }
       els.githubToken.value = '';
     } catch (error) {
       let message = error.message || 'GitHub did not answer.';
@@ -1323,6 +1384,88 @@
       setGithubResult(`Push failed: ${message}`, true);
     } finally {
       els.pushGithubBtn.disabled = false;
+    }
+  }
+
+  async function importGithubRepo() {
+    const token = els.githubToken.value.trim();
+    const spec = els.githubImportRepo.value.trim();
+    if (!token) {
+      setGithubResult('Add a GitHub token above first.', true);
+      return;
+    }
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(spec)) {
+      setGithubResult('Use owner/repo, like aarpotech1/bench-press-2027.', true);
+      return;
+    }
+    els.importGithubBtn.disabled = true;
+    setGithubResult(`Reading ${spec} from GitHub…`, false);
+    try {
+      const gh = async (apiPath) => {
+        const response = await fetch(`https://api.github.com${apiPath}`, {
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28',
+          },
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(data.message || `GitHub returned ${response.status}`);
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      };
+      const repo = await gh(`/repos/${spec}`);
+      const tree = await gh(`/repos/${spec}/git/trees/${encodeURIComponent(repo.default_branch)}?recursive=1`);
+      const textExt = /\.(txt|md|markdown|json|js|mjs|cjs|ts|tsx|jsx|py|css|html|htm|csv|sh|yml|yaml|xml|sql|java|c|h|cpp|hpp|rs|tool|toml|ini)$/i;
+      const blobs = (tree.tree || [])
+        .filter((item) => item.type === 'blob' && item.size <= 60000 && textExt.test(item.path))
+        .slice(0, 12);
+      let imported = 0;
+      let skipped = 0;
+      for (const blob of blobs) {
+        if (state.workspace.length >= MAX_WORKSPACE_FILES) {
+          skipped += 1;
+          continue;
+        }
+        const data = await gh(`/repos/${spec}/git/blobs/${blob.sha}`);
+        let text = '';
+        if (data.encoding === 'base64') {
+          const binary = atob(String(data.content || '').replace(/\s+/g, ''));
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+          text = new TextDecoder().decode(bytes);
+        } else {
+          text = String(data.content || '');
+        }
+        text = text.slice(0, 24000);
+        if (!text.trim()) {
+          skipped += 1;
+          continue;
+        }
+        const name = normalizeFileName(blob.path) || blob.path.slice(0, 120);
+        const existing = state.workspace.find((file) => file.name === name);
+        if (existing) {
+          existing.content = text;
+          existing.language = (name.split('.').pop() || 'text').toLowerCase();
+        } else {
+          state.workspace.push({ name, content: text, language: (name.split('.').pop() || 'text').toLowerCase() });
+        }
+        imported += 1;
+      }
+      saveWorkspace();
+      renderWorkspace();
+      setGithubResult(`Imported ${imported} file${imported === 1 ? '' : 's'} from ${spec}${skipped ? ` · ${skipped} skipped` : ''}.`, false);
+    } catch (error) {
+      let message = error.message || 'GitHub did not answer.';
+      if (error.status === 401) message = 'GitHub did not accept that token.';
+      if (error.status === 404) message = 'Repository not found, or the token cannot read it.';
+      if (error.status === 403) message = 'That token cannot read this repository (needs Contents: read).';
+      setGithubResult(`Import failed: ${message}`, true);
+    } finally {
+      els.importGithubBtn.disabled = false;
     }
   }
 
@@ -1531,10 +1674,11 @@
         return;
       }
       const lines = [];
+      if (data.stage === 'compile' && data.exitCode !== 0) lines.push('Build failed:');
       if (data.stdout) lines.push(data.stdout);
       if (data.stderr) lines.push(data.stderr);
-      if (data.timedOut) lines.push('Timed out after 5 seconds.');
-      if (typeof data.exitCode === 'number' && data.exitCode !== 0 && !data.stderr) {
+      if (data.timedOut) lines.push('Timed out — the program ran too long.');
+      if (typeof data.exitCode === 'number' && data.exitCode !== 0 && !data.stderr && data.stage !== 'compile') {
         lines.push(`Exited with code ${data.exitCode}.`);
       }
       output.textContent = lines.length ? lines.join('\n') : 'Ran with no output.';
@@ -1677,6 +1821,214 @@
     await runDiagnostic({ silent: true, boot: true });
   }
 
+  function formatMoney(cents) {
+    const value = Number(cents || 0) / 100;
+    return `$${value.toFixed(2).replace(/\.00$/, '')}`;
+  }
+
+  function renderPlans() {
+    const plans = state.health && Array.isArray(state.health.plans) ? state.health.plans : [];
+    els.plans.innerHTML = '';
+    for (const plan of plans) {
+      const row = document.createElement('div');
+      row.className = 'plan-card';
+      const info = document.createElement('div');
+      info.className = 'plan-info';
+      const name = document.createElement('span');
+      name.className = 'plan-name';
+      name.textContent = plan.name || plan.id;
+      info.appendChild(name);
+      const desc = document.createElement('span');
+      desc.className = 'plan-desc';
+      desc.textContent = plan.description || '';
+      info.appendChild(desc);
+      row.appendChild(info);
+      const buy = document.createElement('div');
+      buy.className = 'plan-buy';
+      const price = document.createElement('span');
+      price.className = 'plan-price';
+      price.textContent = `${formatMoney(plan.amount)}${plan.mode === 'subscription' ? ' / month' : ' once'}`;
+      buy.appendChild(price);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ws-btn primary';
+      button.textContent = 'Pay with Stripe';
+      button.addEventListener('click', () => buyPlan(plan.id));
+      buy.appendChild(button);
+      row.appendChild(buy);
+      els.plans.appendChild(row);
+    }
+    const configured = Boolean(state.health && state.health.payments);
+    els.pricingNote.textContent = configured
+      ? 'Checkout is open. Stripe processes the card securely and KUJO never sees its details.'
+      : 'Stripe is not connected yet. Add the Stripe secret key in FreeMilk and publish again. The plans are ready for when you do.';
+    els.pricingNote.classList.toggle('is-warn', !configured);
+  }
+
+  function openPayments() {
+    closeSidebar();
+    els.paymentModal.hidden = false;
+    els.paymentResult.hidden = true;
+    renderPlans();
+    els.closePayment.focus({ preventScroll: true });
+  }
+
+  function closePayments() {
+    els.paymentModal.hidden = true;
+  }
+
+  async function buyPlan(planId) {
+    els.paymentResult.hidden = false;
+    els.paymentResult.classList.remove('is-error');
+    els.paymentResult.textContent = 'Opening secure Stripe Checkout…';
+    try {
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: planId }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || !data.ok) throw new Error((data && data.error) || 'Checkout did not start.');
+      if (!data.url) throw new Error('Stripe did not return a checkout link.');
+      window.location.href = data.url;
+    } catch (error) {
+      els.paymentResult.classList.add('is-error');
+      els.paymentResult.textContent = error.message || 'Checkout did not start.';
+    }
+  }
+
+  async function handleCheckoutReturn() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('checkout') === 'cancelled') {
+      history.replaceState(null, '', window.location.pathname);
+      showStatus('Checkout cancelled. No charge was made.', 'info', 5000);
+      return;
+    }
+    if (params.get('checkout') !== 'success') return;
+    const sessionId = params.get('session_id') || '';
+    history.replaceState(null, '', window.location.pathname);
+    if (!sessionId) {
+      showStatus('Checkout returned without a session id.', 'error', 4000);
+      return;
+    }
+    showStatus('Checking the payment with Stripe…', 'info');
+    try {
+      const response = await fetch(`/api/checkout/verify?session_id=${encodeURIComponent(sessionId)}`);
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || !data.ok) throw new Error((data && data.error) || 'Verification failed.');
+      if (data.paid) {
+        const amount = formatMoney(data.amountTotal);
+        const currency = String(data.currency || 'usd').toUpperCase();
+        const message = `Payment received — ${amount} ${currency}. Thank you, Captain.`;
+        showStatus(message, 'info', 8000);
+        els.paymentResult.hidden = false;
+        els.paymentResult.classList.remove('is-error');
+        els.paymentResult.textContent = message;
+      } else {
+        showStatus(`Payment status: ${data.paymentStatus || 'not paid yet'}.`, 'error', 6000);
+      }
+    } catch (error) {
+      showStatus(`Could not verify the payment: ${error.message || 'Stripe did not answer.'}`, 'error', 6000);
+    }
+  }
+
+  function renderBench(report) {
+    els.benchList.innerHTML = '';
+    const tests = Array.isArray(report.tests) ? report.tests : [];
+    const passed = tests.filter((test) => test.passed).length;
+    const notChecked = tests.filter((test) => !test.passed && test.status === 'NOT CHECKED').length;
+    els.benchSummary.textContent = `${passed} of ${tests.length} passed${notChecked ? ` · ${notChecked} not checked` : ''}`;
+    for (const item of tests) {
+      const row = document.createElement('div');
+      row.className = `diag-row ${item.passed ? 'ok' : item.status === 'NOT CHECKED' || item.status === 'UPDATE' ? 'warn' : 'error'}`;
+      const dot = document.createElement('span');
+      dot.className = 'diag-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      row.appendChild(dot);
+      const info = document.createElement('div');
+      info.className = 'diag-info';
+      const name = document.createElement('span');
+      name.className = 'diag-name';
+      name.textContent = `${item.status || (item.passed ? 'PASS' : 'FAIL')} · ${item.name}`;
+      info.appendChild(name);
+      const detail = document.createElement('span');
+      detail.className = 'diag-detail';
+      detail.textContent = `${item.detail || ''}${typeof item.ms === 'number' ? ` · ${item.ms} ms` : ''}`;
+      info.appendChild(detail);
+      row.appendChild(info);
+      els.benchList.appendChild(row);
+    }
+  }
+
+  function openBench() {
+    closeSidebar();
+    els.benchModal.hidden = false;
+    els.benchSummary.textContent = "Run the house checks against KUJO. Honest results, with timings.";
+    els.benchList.innerHTML = '<div class="diag-loading">Tap Run bench test to begin.</div>';
+    els.closeBench.focus({ preventScroll: true });
+  }
+
+  function closeBenchModal() {
+    els.benchModal.hidden = true;
+  }
+
+  async function runBench() {
+    if (els.runBenchBtn.disabled) return;
+    els.runBenchBtn.disabled = true;
+    els.benchSummary.textContent = "Running the house checks…";
+    els.benchList.innerHTML = '<div class="diag-loading">Compiling, running, and checking KUJO…</div>';
+    try {
+      const response = await fetch('/api/bench', { headers: { Accept: 'application/json' } });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || !data.ok) throw new Error((data && data.error) || 'The bench did not answer.');
+      renderBench(data);
+    } catch (error) {
+      els.benchSummary.textContent = 'The bench could not finish.';
+      els.benchList.innerHTML = '';
+      const row = document.createElement('div');
+      row.className = 'diag-row error';
+      row.innerHTML = '<span class="diag-dot"></span><div class="diag-info"><span class="diag-name">FAIL · Bench Press 2027</span><span class="diag-detail"></span></div>';
+      row.querySelector('.diag-detail').textContent = error.message || 'The bench did not answer.';
+      els.benchList.appendChild(row);
+    } finally {
+      els.runBenchBtn.disabled = false;
+    }
+  }
+
+  function setAddonContext(text) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    state.addonContext = clean.slice(0, 6000);
+    els.addonContextText.textContent = clean.slice(0, 180);
+    els.addonContext.hidden = false;
+  }
+
+  function clearAddonContext() {
+    state.addonContext = '';
+    els.addonContext.hidden = true;
+    els.addonContextText.textContent = '';
+  }
+
+  function initAddon() {
+    const params = new URLSearchParams(window.location.search);
+    state.isAddon = params.get('addon') === '1' || params.get('embed') === '1';
+    if (state.isAddon) document.body.classList.add('addon-mode');
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'kujo:context' && typeof data.text === 'string') setAddonContext(data.text);
+      else if (data.type === 'kujo:clear') clearAddonContext();
+      else if (data.type === 'kujo:ask' && typeof data.text === 'string') sendMessage(data.text);
+    });
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'kujo:ready', addon: state.isAddon }, '*');
+      }
+    } catch {
+      // Embedding is optional; a blocked parent postMessage never affects the chat.
+    }
+  }
+
   function bindEvents() {
     els.composer.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -1718,6 +2070,22 @@
     els.diagnosticModal.addEventListener('click', (event) => {
       if (event.target === els.diagnosticModal) closeDiagnosticModal();
     });
+
+    els.benchBtn.addEventListener('click', openBench);
+    els.closeBench.addEventListener('click', closeBenchModal);
+    els.runBenchBtn.addEventListener('click', runBench);
+    els.benchModal.addEventListener('click', (event) => {
+      if (event.target === els.benchModal) closeBenchModal();
+    });
+
+    els.payBtn = null;
+    els.paymentModal = null;
+    els.closePayment = null;
+    els.plans = null;
+    els.pricingNote = null;
+    els.paymentResult = null;
+    els.clearAddonContext.addEventListener('click', clearAddonContext);
+    els.importGithubBtn.addEventListener('click', importGithubRepo);
 
     els.opticBtn.addEventListener('click', toggleAttachTray);
     els.cameraBtn.addEventListener('click', () => els.cameraInput.click());
@@ -1788,6 +2156,10 @@
         closeDiagnosticModal();
         return;
       }
+      if (!els.benchModal.hidden) {
+        closeBenchModal();
+        return;
+      }
       if (state.attachTrayOpen) {
         closeAttachTray();
         return;
@@ -1805,6 +2177,7 @@
   function init() {
     state.messages = loadStored().filter((message) => !message.error);
     state.workspace = loadWorkspace();
+    initAddon();
     bindEvents();
     renderAll();
     renderAttachments();

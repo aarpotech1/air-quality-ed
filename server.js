@@ -9,6 +9,7 @@ const { spawn } = require('child_process');
 const PORT = Number(process.env.PORT) || 8080;
 const HOST = '0.0.0.0';
 const ROOT = __dirname;
+const APP_VERSION = '1.0.0';
 const KNOWLEDGE_ROOT = path.join(ROOT, 'chat', 'knowledge');
 const MAX_FILE_CHARS = 160000;
 const CHUNK_TARGET = 1100;
@@ -16,6 +17,34 @@ const MAX_BODY_BYTES = 6 * 1024 * 1024;
 const MAX_RUN_CODE = 24000;
 const MAX_RUN_OUTPUT = 64 * 1024;
 const RUN_TIMEOUT_MS = 5000;
+const BUILD_TIMEOUT_MS = 12000;
+const SUPPORTED_LANGUAGES = ['javascript', 'js', 'node', 'python', 'python3', 'py', 'c', 'cpp', 'c++'];
+const UPDATE_URL = process.env.KUJO_UPDATE_URL || 'https://raw.githubusercontent.com/aarpotech1/kujo-testers/master/VERSION';
+const STRIPE_KEY = (process.env.STRIPE_SECRET_KEY || '').trim();
+const PAYMENT_PLANS = {
+  day: {
+    id: 'day',
+    name: 'KUJO Day Pass',
+    description: 'One day of KUJO build help: code, compile, vision, and project assembly.',
+    amount: 500,
+    mode: 'payment',
+  },
+  project: {
+    id: 'project',
+    name: 'KUJO Project Build',
+    description: 'A focused project build with KUJO: design, source, compile, assemble, and ship.',
+    amount: 2500,
+    mode: 'payment',
+  },
+  pro: {
+    id: 'pro',
+    name: 'KUJO Pro — monthly',
+    description: 'Unlimited build assistance from KUJO, billed monthly.',
+    amount: 1900,
+    mode: 'subscription',
+    interval: 'month',
+  },
+};
 const GEMINI_MODELS = [
   process.env.GEMINI_MODEL,
   'gemini-2.5-flash',
@@ -528,30 +557,37 @@ function localExcerptBlock(sources) {
   }).join('\n\n');
 }
 
-function runJavaScript(code) {
+function runProcess(command, args, cwd, timeoutMs) {
   return new Promise((resolve) => {
     let stdout = '';
     let stderr = '';
     let timedOut = false;
     let finished = false;
+    let timer = null;
+    let child;
 
     const finish = (payload) => {
       if (finished) return;
       finished = true;
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       resolve(payload);
     };
 
-    const child = spawn(process.execPath, ['--no-warnings', '-e', code], {
-      cwd: os.tmpdir(),
-      env: { PATH: process.env.PATH || '/usr/bin:/bin', NODE_ENV: 'production' },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    try {
+      child = spawn(command, args, {
+        cwd,
+        env: { PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin', NODE_ENV: 'production' },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (error) {
+      resolve({ stdout: '', stderr: '', exitCode: null, timedOut: false, error: error.message });
+      return;
+    }
 
-    const timer = setTimeout(() => {
+    timer = setTimeout(() => {
       timedOut = true;
       try { child.kill('SIGKILL'); } catch { /* already gone */ }
-    }, RUN_TIMEOUT_MS);
+    }, timeoutMs);
 
     child.stdout.on('data', (chunk) => {
       stdout += chunk.toString('utf8');
@@ -562,18 +598,52 @@ function runJavaScript(code) {
       if (stderr.length > MAX_RUN_OUTPUT) stderr = stderr.slice(0, MAX_RUN_OUTPUT) + '\n…';
     });
     child.on('error', (error) => {
-      finish({ ok: false, stdout, stderr, exitCode: null, timedOut, error: error.message });
+      finish({ stdout, stderr, exitCode: null, timedOut, error: error.message });
     });
     child.on('close', (exitCode) => {
-      finish({
-        ok: true,
-        stdout: stdout.trimEnd(),
-        stderr: stderr.trimEnd(),
-        exitCode,
-        timedOut,
-      });
+      finish({ stdout: stdout.trimEnd(), stderr: stderr.trimEnd(), exitCode, timedOut });
     });
   });
+}
+
+async function runCodeInSandbox(code, language) {
+  const lang = String(language || 'javascript').toLowerCase();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kujo-run-'));
+  try {
+    if (['javascript', 'js', 'node'].includes(lang)) {
+      const file = path.join(dir, 'main.js');
+      fs.writeFileSync(file, code, 'utf8');
+      const result = await runProcess(process.execPath, ['--no-warnings', file], dir, RUN_TIMEOUT_MS);
+      return { ...result, language: 'javascript', stage: 'run' };
+    }
+    if (['python', 'python3', 'py'].includes(lang)) {
+      const file = path.join(dir, 'main.py');
+      fs.writeFileSync(file, code, 'utf8');
+      const result = await runProcess('python3', [file], dir, RUN_TIMEOUT_MS);
+      return { ...result, language: 'python', stage: 'run' };
+    }
+    if (lang === 'c' || lang === 'cpp' || lang === 'c++') {
+      const cpp = lang !== 'c';
+      const compiler = cpp ? 'g++' : 'gcc';
+      const std = cpp ? '-std=c++17' : '-std=c11';
+      const src = path.join(dir, cpp ? 'main.cpp' : 'main.c');
+      const out = path.join(dir, 'main');
+      fs.writeFileSync(src, code, 'utf8');
+      const build = await runProcess(compiler, ['-O0', std, src, '-o', out], dir, BUILD_TIMEOUT_MS);
+      if (build.error || build.timedOut || build.exitCode !== 0) {
+        return { ...build, language: cpp ? 'cpp' : 'c', stage: 'compile' };
+      }
+      const run = await runProcess(out, [], dir, RUN_TIMEOUT_MS);
+      return { ...run, language: cpp ? 'cpp' : 'c', stage: 'run', compile: (build.stdout || build.stderr || '').trim() };
+    }
+    return { ok: false, stdout: '', stderr: '', exitCode: null, timedOut: false, language: lang, error: 'Unsupported language here.' };
+  } finally {
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* temp dir cleanup is best-effort */ }
+  }
+}
+
+function runJavaScript(code) {
+  return runCodeInSandbox(code, 'javascript');
 }
 
 async function diagnoseGemini() {
@@ -624,7 +694,7 @@ async function diagnoseSystems() {
 
   try {
     const probe = await runJavaScript('console.log(6 * 7)');
-    const ok = probe.ok && probe.exitCode === 0 && String(probe.stdout).trim() === '42';
+    const ok = !probe.error && !probe.timedOut && probe.exitCode === 0 && String(probe.stdout).trim() === '42';
     add('JavaScript runner', ok, ok ? 'Executed 6 × 7 = 42' : (probe.error || probe.stderr || `Exited with ${probe.exitCode}`));
   } catch (error) {
     add('JavaScript runner', false, error.message || 'Runner failed');
@@ -638,7 +708,7 @@ async function diagnoseSystems() {
       add('Gemini link', true, `${probe.model} answered`);
     } catch (error) {
       const status = error.status ? `HTTP ${error.status} — ` : '';
-      add('Gemini link', false, `${status}${error.message || 'No model answered'}`.slice(0, 240));
+      add('Gemini link', false, `${status}${error.message || 'No model answered'}`.slice(0, 240), 'warn');
     }
   }
 
@@ -652,8 +722,186 @@ async function diagnoseSystems() {
     add('GitHub link', false, error.name === 'TimeoutError' ? 'Timed out reaching GitHub' : 'Not reachable from this server');
   }
 
+  if (STRIPE_KEY) {
+    add('Payments (parked)', true, 'Stripe code is parked for later — no payment UI is shown.');
+  }
+
+  const update = await checkForUpdate();
+  if (update.status === 'CURRENT') {
+    add('Online update', true, `CURRENT · v${update.current}`);
+  } else if (update.status === 'UPDATE AVAILABLE') {
+    add('Online update', false, `UPDATE AVAILABLE · v${update.latest} (this build v${update.current})`, 'warn');
+  } else {
+    add('Online update', false, `NOT CHECKED · ${update.detail}`, 'warn');
+  }
+
   const ok = checks.every((check) => check.ok || check.level === 'warn');
   return { ok, checks };
+}
+
+function compareVersions(a, b) {
+  const left = String(a || '0').split('.').map((part) => Number(part.replace(/[^0-9]/g, '')) || 0);
+  const right = String(b || '0').split('.').map((part) => Number(part.replace(/[^0-9]/g, '')) || 0);
+  for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
+    const diff = (left[i] || 0) - (right[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+async function checkForUpdate() {
+  try {
+    const response = await fetch(UPDATE_URL, {
+      headers: { 'User-Agent': 'KUJO-update-check' },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) {
+      return { current: APP_VERSION, latest: null, status: 'NOT CHECKED', detail: `update source returned HTTP ${response.status}` };
+    }
+    const text = await response.text();
+    const latest = (text.match(/\d+\.\d+\.\d+/) || [null])[0];
+    if (!latest) {
+      return { current: APP_VERSION, latest: null, status: 'NOT CHECKED', detail: 'update source had no version' };
+    }
+    const status = compareVersions(latest, APP_VERSION) > 0 ? 'UPDATE AVAILABLE' : 'CURRENT';
+    return { current: APP_VERSION, latest, status, detail: status === 'CURRENT' ? 'This build is current.' : `Version ${latest} is online.` };
+  } catch (error) {
+    return { current: APP_VERSION, latest: null, status: 'NOT CHECKED', detail: error.name === 'TimeoutError' ? 'update check timed out' : 'update source unreachable' };
+  }
+}
+
+async function createCheckoutSession(planId, origin) {
+  const plan = PAYMENT_PLANS[planId];
+  if (!plan) {
+    throw Object.assign(new Error('Unknown payment plan.'), { status: 400 });
+  }
+  if (!STRIPE_KEY) {
+    throw Object.assign(new Error('Payments are not connected yet. Add the Stripe key in FreeMilk and publish again.'), { status: 503 });
+  }
+  const params = new URLSearchParams();
+  params.set('mode', plan.mode);
+  params.set('success_url', `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
+  params.set('cancel_url', `${origin}/?checkout=cancelled`);
+  params.set('metadata[plan]', plan.id);
+  params.set('line_items[0][quantity]', '1');
+  params.set('line_items[0][price_data][currency]', 'usd');
+  params.set('line_items[0][price_data][unit_amount]', String(plan.amount));
+  params.set('line_items[0][price_data][product_data][name]', plan.name);
+  params.set('line_items[0][price_data][product_data][description]', plan.description);
+  if (plan.mode === 'subscription') {
+    params.set('line_items[0][price_data][recurring][interval]', plan.interval || 'month');
+  }
+  const response = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${STRIPE_KEY}`,
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: params.toString(),
+    signal: AbortSignal.timeout(20000),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw Object.assign(new Error(data?.error?.message || `Stripe returned HTTP ${response.status}`), { status: 502 });
+  }
+  return { id: data.id, url: data.url };
+}
+
+async function verifyCheckoutSession(sessionId) {
+  if (!STRIPE_KEY) {
+    throw Object.assign(new Error('Payments are not connected.'), { status: 503 });
+  }
+  const response = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+    headers: { Authorization: `Bearer ${STRIPE_KEY}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw Object.assign(new Error(data?.error?.message || `Stripe returned HTTP ${response.status}`), { status: 502 });
+  }
+  return {
+    paid: data.payment_status === 'paid' || data.payment_status === 'no_payment_required',
+    paymentStatus: data.payment_status || 'unknown',
+    amountTotal: data.amount_total || 0,
+    currency: data.currency || 'usd',
+    plan: data.metadata?.plan || null,
+    email: data.customer_details?.email || null,
+  };
+}
+
+async function runBench() {
+  const tests = [];
+  const test = async (name, fn) => {
+    const started = Date.now();
+    try {
+      const result = await fn();
+      const passed = Boolean(result.passed);
+      tests.push({
+        name,
+        passed,
+        status: result.status || (passed ? 'PASS' : 'FAIL'),
+        detail: result.detail || '',
+        ms: Date.now() - started,
+      });
+    } catch (error) {
+      tests.push({ name, passed: false, status: 'FAIL', detail: error.message || 'Check failed', ms: Date.now() - started });
+    }
+  };
+
+  await test('Library grounding', async () => {
+    const sources = retrieve('What is the Integrity Law?', 2);
+    const hit = sources.some((source) => /integrity/i.test(source.excerpt));
+    return { passed: hit, detail: hit ? `Matched ${sources[0].title}` : 'No Integrity Law passage found' };
+  });
+  await test('House identity', async () => {
+    const sources = retrieve('Who is Ricky?', 2);
+    const hit = sources.some((source) => /ricky|minty moe|bench/i.test(`${source.title} ${source.excerpt}`));
+    return { passed: hit, detail: hit ? `Matched ${sources[0].title}` : 'No Ricky passage found' };
+  });
+  await test('JavaScript runner', async () => {
+    const result = await runCodeInSandbox('console.log(6 * 7)', 'javascript');
+    const ok = result.exitCode === 0 && String(result.stdout).trim() === '42';
+    return { passed: ok, detail: ok ? '6 × 7 = 42' : (result.stderr || result.error || 'wrong output') };
+  });
+  await test('Python runner', async () => {
+    const result = await runCodeInSandbox('print(6 * 7)', 'python');
+    const ok = result.exitCode === 0 && String(result.stdout).trim() === '42';
+    return { passed: ok, detail: ok ? 'python3: 6 × 7 = 42' : (result.stderr || result.error || 'wrong output') };
+  });
+  await test('C compiler', async () => {
+    const result = await runCodeInSandbox('#include <stdio.h>\nint main(void){printf("%d\\n", 6 * 7);return 0;}\n', 'c');
+    const ok = result.exitCode === 0 && String(result.stdout).trim() === '42';
+    return { passed: ok, detail: ok ? 'gcc built and ran 6 × 7 = 42' : (result.stderr || result.error || 'wrong output') };
+  });
+  await test('C++ compiler', async () => {
+    const result = await runCodeInSandbox('#include <iostream>\nint main(){std::cout << 6 * 7 << std::endl;return 0;}\n', 'cpp');
+    const ok = result.exitCode === 0 && String(result.stdout).trim() === '42';
+    return { passed: ok, detail: ok ? 'g++ built and ran 6 × 7 = 42' : (result.stderr || result.error || 'wrong output') };
+  });
+  await test('Self-diagnostic', async () => {
+    const report = await diagnoseSystems();
+    const failures = report.checks.filter((check) => !check.ok && check.level !== 'warn');
+    return { passed: failures.length === 0, detail: failures.length ? failures.map((check) => check.name).join(', ') : `${report.checks.length} checks reviewed` };
+  });
+  await test('Online update', async () => {
+    const update = await checkForUpdate();
+    return {
+      passed: update.status === 'CURRENT' || update.status === 'UPDATE AVAILABLE',
+      status: update.status === 'CURRENT' ? 'PASS' : update.status === 'UPDATE AVAILABLE' ? 'UPDATE' : 'NOT CHECKED',
+      detail: `${update.status} · current ${update.current}${update.latest ? ` · latest ${update.latest}` : ''}`,
+    };
+  });
+  if (GEMINI_KEY) {
+    await test('Gemini reasoner', async () => {
+      const probe = await diagnoseGemini();
+      return { passed: true, detail: `${probe.model} answered` };
+    });
+  } else {
+    tests.push({ name: 'Gemini reasoner', passed: false, status: 'NOT CHECKED', detail: 'No Gemini key connected — library mode', ms: 0 });
+  }
+
+  const ok = tests.every((item) => item.passed || item.status === 'NOT CHECKED' || item.status === 'UPDATE');
+  return { ok, version: APP_VERSION, tests, finished: new Date().toISOString() };
 }
 
 function sendJson(res, status, payload) {
@@ -714,8 +962,7 @@ function securityHeaders(extra = {}) {
   return {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
-    'X-Frame-Options': 'SAMEORIGIN',
-    'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
+    'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors *",
     ...extra,
   };
 }
@@ -727,17 +974,70 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 200, {
       ok: true,
       app: 'KUJO',
+      version: APP_VERSION,
       provider: GEMINI_KEY ? 'gemini' : 'library',
       model: GEMINI_KEY ? GEMINI_MODELS[0] : null,
       docs: knowledge.docs,
       chunks: knowledge.chunks.length,
+      payments: Boolean(STRIPE_KEY),
+      plans: Object.values(PAYMENT_PLANS).map((plan) => ({
+        id: plan.id,
+        name: plan.name,
+        description: plan.description,
+        amount: plan.amount,
+        mode: plan.mode,
+      })),
       capabilities: {
         optic: Boolean(GEMINI_KEY),
         voice: 'browser',
         speech: 'browser',
-        runner: ['javascript'],
+        runner: ['javascript', 'python', 'c', 'cpp'],
+        addon: true,
       },
     });
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/update-check') {
+    sendJson(res, 200, { ok: true, ...(await checkForUpdate()) });
+    return;
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/checkout') {
+    try {
+      const body = await readJson(req);
+      const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim() || 'https';
+      const origin = `${proto}://${req.headers.host || 'localhost'}`;
+      const session = await createCheckoutSession(String(body.plan || ''), origin);
+      sendJson(res, 200, { ok: true, ...session });
+    } catch (error) {
+      sendJson(res, error.status || 500, { ok: false, error: error.message || 'Checkout could not start.' });
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/checkout/verify') {
+    try {
+      const sessionId = url.searchParams.get('session_id') || '';
+      if (!sessionId) {
+        sendJson(res, 400, { ok: false, error: 'No checkout session was named.' });
+        return;
+      }
+      const result = await verifyCheckoutSession(sessionId);
+      sendJson(res, 200, { ok: true, ...result });
+    } catch (error) {
+      sendJson(res, error.status || 500, { ok: false, error: error.message || 'Checkout could not be verified.' });
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/bench') {
+    try {
+      const report = await runBench();
+      sendJson(res, 200, { ok: true, ...report });
+    } catch (error) {
+      sendJson(res, 500, { ok: false, error: error.message || 'The bench did not answer.' });
+    }
     return;
   }
 
@@ -756,8 +1056,8 @@ const server = http.createServer(async (req, res) => {
       const body = await readJson(req);
       const code = String(body.code || '');
       const language = String(body.language || 'javascript').toLowerCase();
-      if (!['javascript', 'js', 'node'].includes(language)) {
-        sendJson(res, 200, { ok: false, error: 'Only JavaScript runs in this preview. Use the build or run steps KUJO gave you for other languages.' });
+      if (!SUPPORTED_LANGUAGES.includes(language)) {
+        sendJson(res, 200, { ok: false, error: 'KUJO runs JavaScript, Python, C, and C++ in this preview. Use the build steps he gave for other languages.' });
         return;
       }
       if (!code.trim()) {
@@ -768,7 +1068,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 400, { ok: false, error: `Code is too long to run here (limit ${MAX_RUN_CODE} characters).` });
         return;
       }
-      const result = await runJavaScript(code);
+      const result = await runCodeInSandbox(code, language);
       sendJson(res, 200, { ok: true, ...result });
     } catch (error) {
       sendJson(res, error.status || 500, { ok: false, error: error.message || 'The runner did not answer.' });
@@ -815,7 +1115,11 @@ const server = http.createServer(async (req, res) => {
                 ? 'no key is connected'
                 : 'the model could not be reached';
           const detail = error && error.message ? ` — ${String(error.message).slice(0, 220)}` : '';
-          notice = `Gemini did not answer (${reason}${detail}), so this reply comes straight from your files.`;
+          if (error.status === 400 && /api key/i.test(error.message || '')) {
+            notice = 'No model is connected right now, so this reply comes straight from your files.';
+          } else {
+            notice = `The model did not answer (${reason}${detail}), so this reply comes straight from your files.`;
+          }
           reply = localReply(query, sources, { hasImage });
         }
       } else {

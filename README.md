@@ -2,6 +2,8 @@
 
 **Air Quality Ed 1.0.0 is a focused air-quality companion built on the AARPOTECH KUJO AI codebase.** It combines a transparent U.S. EPA AQI estimate for user-entered 24-hour PM2.5 and PM10 averages with Ed's conversational explanations.
 
+Repository: https://github.com/aarpotech1/air-quality-ed
+
 ## Use Ed
 
 Enter readings from an air-quality sensor, label the room or station, and run an air-quality check. Ed shows the individual pollutant AQI estimates, the highest overall category, a short exposure-reduction note, and the rolling trend against up to three previous checks on this device for the same label. Use “Ask Ed to explain” to send the result to the AI chat.
@@ -11,6 +13,8 @@ Ed does not connect to a sensor or fetch live monitor data. The estimate is only
 ## AI connection
 
 The original KUJO backend and library remain the engine. Add a Gemini API key in FreeMilk to enable fresh AI reasoning and tailored explanations; without a key, Ed still calculates AQI locally and can answer from the built-in library.
+
+The Python `databot ai py` file described in the request was not included in this repository, so its `TelemetryWindow`, `SkillRegistry`, `air_quality_check`, `shock_check`, `HTTPJsonBackend`, `WeightedPolicyBackend`, and `CustomAIAdvisor` classes are not imported by this build. Air Quality Ed implements the selected `air_quality_check` experience in the existing KUJO server and browser UI. The rolling history is local to the browser; no telemetry or live sensor data is fetched.
 
 ## Run
 

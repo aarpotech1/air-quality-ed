@@ -7,3 +7,7 @@ This statement applies to the Ed-specific build; it does not transfer or claim a
 > Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH
 
 Ed's AQI estimate uses user-entered 24-hour mean PM2.5 and PM10 concentrations and U.S. EPA AQI breakpoints. The rolling trend uses up to three previous checks stored in the browser on the user's device. Ed has no live sensor connection in this build and does not provide medical advice.
+
+## Runtime records
+
+The deployable source is published at https://github.com/aarpotech1/air-quality-ed. The `door3` maintenance records retain their payload bytes, and the legacy ZIP microfilm is named `door3/microfilm.legacy-zip-data` so the ZIP web publisher does not reject it. New microfilms use `door3/microfilm.tar`; the old ZIP is not read by the app.

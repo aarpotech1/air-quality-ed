@@ -1,50 +1,22 @@
-# Testers wanted — Minti Mode / KUJO
+# Test Air Quality Ed — AQI companion
 
-Thank you for helping test KUJO. Please try what you can and report
-honestly. Reports are read as measurements, not as verdicts.
+Testers are welcome to try Air Quality Ed and report bugs, confusing results, accessibility issues, or ideas for making air-quality checks clearer.
 
-## Please test
+## Quick checks
 
-1. **Ask about the house** — try "What is KUJO?", "What is Bench Press
-   2027?", and "What are the seven courses?" Check that the answer is
-   useful and the source chips open the passages.
-2. **Language** — switch EN / ES / PT in the library sidebar, send a
-   message, and try the speaker button. Tell us if a reply or the voice
-   comes back in the wrong language.
-3. **Code and build** — ask for a small program. Press **Run** or
-   **Build & Run** on a code block. Test JavaScript, Python, and C or
-   C++ if you can.
-4. **Workspace** — press **Save** on a code block, open **Workspace**,
-   download the `.zip`, and try **Import from GitHub** or **Push to
-   GitHub** with your own token if you wish.
-5. **Optics and voice** — attach a photo or text file. Tap the mic or
-   use your phone keyboard's dictation key. Tap the speaker to hear
-   KUJO's own voice.
-6. **Self-checks** — open the sidebar and run **Run self-diagnostic**
-   and **Run bench test**. Send us the result.
-7. **Essence Browser add-on** — open the preview with `?addon=1` in an
-   iframe or panel and try sending page context with `postMessage`.
+- Enter PM2.5 `0` and PM10 `0`; expect a Good estimate.
+- Enter PM2.5 `9.1` and PM10 `0`; the PM2.5 sub-index should move above Good.
+- Enter a PM10 reading that produces the higher sub-index; the overall AQI should follow the higher pollutant value.
+- Run two checks with the same room or station label and compare the displayed trend. Use the same sensor and averaging period for a meaningful comparison.
+- Try a blank field, a negative number, or a value above the input limit; Ed should not accept invalid readings.
+- Try the “Ask Ed AI to explain” action if a Gemini key has been connected; compare the explanation to the fixed AQI result displayed by the calculator.
 
-## Report
+These checks use sample values only. Ed does not connect to a sensor or fetch live local data. Its calculation is an estimate from user-entered 24-hour means, not an official local report or medical advice.
 
-Open an issue using the **KUJO tester report** form, or include:
+## Send feedback
 
-- Device, browser, and whether you used the preview, add-on, or embed.
-- What you pressed or typed, step by step.
-- Expected result and actual result.
-- Any error message you saw.
-- Screenshot or recording, if possible.
+Open a GitHub issue using the **Ed tester report** template. Include your device and browser, the values and station label you entered, the steps you took, what you expected, and what Ed showed. Do not include personal health information or API keys.
 
-## Known limits
+## Proprietorship and credit
 
-- No model key: library mode still answers, but fresh AI reasoning and
-  image reading are off.
-- GitHub writes need a personal token with repository permissions.
-- Payments are not in this release.
-- Auto-install of updates is still in progress.
-
-## Credit and license
-
-**Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH**  
-Built together by AARPOTECH and FreeMilk.  
-Released under the [AARPOTECH Attribution License](LICENSE).
+Ed build proprietor: **AARPOTECH1**. The upstream Minty Moe credit is retained as required: **Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH**. See the [AARPOTECH Attribution License](LICENSE) and [Ed provenance](ED-PROVENANCE.md).

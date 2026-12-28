@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#06100c">
-  <meta name="description" content="KUJO — the merged artificial intelligence built from the Captain's library: Ricky, Sonny 2.7, Minty Moe, and Bench Press 2027.">
-  <title>KUJO — Ask the house</title>
+  <meta name="description" content="Air Quality Ed is an AI companion for understanding PM2.5 and PM10 readings, estimating AQI, and tracking recent trends.">
+  <title>Air Quality Ed — AQI Companion</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -79,13 +79,13 @@
   </svg>
 
   <div class="app">
-    <aside class="sidebar" id="sidebar" aria-label="KUJO library">
+    <aside class="sidebar" id="sidebar" aria-label="Ed library">
       <div class="brand-row">
         <div class="brand">
           <span class="brand-mark"><svg aria-hidden="true"><use href="#kujo-mark"></use></svg></span>
           <div>
-            <div class="brand-name">KUJO</div>
-            <div class="brand-sub">Merged intelligence</div>
+            <div class="brand-name">Air Quality Ed</div>
+            <div class="brand-sub">AQI companion · v1.0.0</div>
           </div>
         </div>
         <button class="icon-btn sidebar-close" id="closeSidebar" type="button" aria-label="Close library">
@@ -110,7 +110,7 @@
         </div>
       </div>
 
-      <div class="senses" aria-label="KUJO senses">
+      <div class="senses" aria-label="Ed senses">
         <div class="sense">
           <span class="sense-label">Optic</span>
           <span class="sense-state" id="senseOptic">Ready</span>
@@ -133,6 +133,10 @@
         <svg aria-hidden="true"><use href="#icon-pulse"></use></svg>
         Run self-diagnostic
       </button>
+      <button class="diagnose-btn" id="airQualityBtn" type="button">
+        <svg aria-hidden="true"><use href="#icon-pulse"></use></svg>
+        Air quality check
+      </button>
       <div class="sidebar-tools">
         <button class="diagnose-btn" id="benchBtn" type="button">
           <svg aria-hidden="true"><use href="#icon-pulse"></use></svg>
@@ -153,8 +157,8 @@
 
       <div class="library-head">
         <div>
-          <div class="eyebrow">The Captain's files</div>
-          <h2>Library</h2>
+          <div class="eyebrow">Reference files</div>
+          <h2>Ed's library</h2>
         </div>
         <span class="count-pill" id="docCount">—</span>
       </div>
@@ -169,7 +173,8 @@
       <div class="sidebar-foot">
         <a href="/license" target="_blank" rel="noopener">License</a>
         <span>Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH</span>
-        <span>Built together by AARPOTECH and FreeMilk.</span>
+        <span>Air Quality Ed build proprietor: AARPOTECH1.</span>
+        <a href="https://github.com/aarpotech1/air-quality-ed/issues/new?template=tester-report.md" target="_blank" rel="noopener">Test Air Quality Ed and send feedback</a>
       </div>
     </aside>
 
@@ -182,8 +187,8 @@
             <svg aria-hidden="true"><use href="#icon-menu"></use></svg>
           </button>
           <div class="topbar-title">
-            <span class="topbar-kicker">AARPOTECH</span>
-            <span class="topbar-name">Conversation</span>
+            <span class="topbar-kicker">AIR QUALITY ED · 1.0.0</span>
+            <span class="topbar-name">Air quality &amp; chat</span>
           </div>
         </div>
         <div class="topbar-right">
@@ -202,18 +207,24 @@
           <div class="welcome-inner">
             <div class="eyebrow-chip">
               <span class="dot" aria-hidden="true"></span>
-              One merged intelligence · Minty Moe lineage
+              AIR QUALITY · YOUR ED AI COMPANION
             </div>
-            <h1>Ask <span>KUJO</span>.</h1>
-            <p class="lede">KUJO is the Captain's merged AI — Ricky's steady core, Sonny's record, and the whole Minty Moe library gathered into one place. He answers from the house, and he works beside you to create: seeing your images, hearing your voice, designing, building programs, and writing and running code.</p>
+            <h1>Air, understood with <span>Ed</span>.</h1>
+            <p class="lede">Enter 24-hour PM2.5 and PM10 averages from your sensor. Ed estimates an AQI category, keeps a short local trend for each room or station, and can ask Ed's AI engine to explain the result. No sensor data is fetched automatically.</p>
             <div class="capability">
               <span class="quote-mark" aria-hidden="true">“</span>
-              Monitor and observe; judgment waits on education.
+              Clear readings. Honest limits. Practical next steps.
             </div>
+
+            <button class="aq-hero-action" id="heroAirQualityBtn" type="button">
+              <span class="aq-hero-mark" aria-hidden="true"><svg><use href="#icon-pulse"></use></svg></span>
+              <span class="aq-hero-copy"><strong>Run an air-quality check</strong><small>Enter PM2.5 and PM10 · get an AQI estimate and recent trend</small></span>
+              <span class="aq-hero-arrow" aria-hidden="true">→</span>
+            </button>
 
             <div class="prompt-grid" aria-label="Suggested questions">
               <button class="prompt-card" type="button" data-prompt="Help me design a program from scratch. Give me the architecture, the files, and a working first version.">
-                <span class="prompt-kicker">Create with KUJO</span>
+                <span class="prompt-kicker">Create with Ed</span>
                 <span class="prompt-text">Help me design a program</span>
                 <span class="prompt-arrow" aria-hidden="true">→</span>
               </button>
@@ -222,9 +233,9 @@
                 <span class="prompt-text">Write a program and run it</span>
                 <span class="prompt-arrow" aria-hidden="true">→</span>
               </button>
-              <button class="prompt-card" type="button" data-prompt="What is KUJO?">
+              <button class="prompt-card" type="button" data-prompt="What is Ed?">
                 <span class="prompt-kicker">Start here</span>
-                <span class="prompt-text">What is KUJO?</span>
+                <span class="prompt-text">What is Ed?</span>
                 <span class="prompt-arrow" aria-hidden="true">→</span>
               </button>
               <button class="prompt-card" type="button" data-prompt="What is Bench Press 2027?">
@@ -244,11 +255,11 @@
               </button>
             </div>
 
-            <p class="mode-hint" id="modeHint">KUJO searches your library and answers with sources.</p>
+            <p class="mode-hint" id="modeHint">Ed searches your library and answers with sources.</p>
           </div>
         </section>
 
-        <section class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation with KUJO"></section>
+        <section class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation with Ed"></section>
       </div>
 
       <footer class="composer-wrap">
@@ -274,8 +285,8 @@
         </div>
         <div class="composer-status" id="composerStatus" hidden role="status" aria-live="polite"></div>
         <form class="composer" id="composer">
-          <label class="sr-only" for="input">Message KUJO</label>
-          <textarea id="input" rows="1" maxlength="6000" placeholder="Tell KUJO what to build, ask, or speak…" autocomplete="off"></textarea>
+          <label class="sr-only" for="input">Message Ed</label>
+          <textarea id="input" rows="1" maxlength="6000" placeholder="Tell Ed what to build, ask, or speak…" autocomplete="off"></textarea>
           <div class="composer-tools">
             <button class="tool-round" id="opticBtn" type="button" aria-label="Add an image or text file" aria-expanded="false" aria-controls="attachTray" title="Optic — add an image or file">
               <svg aria-hidden="true"><use href="#icon-camera"></use></svg>
@@ -283,7 +294,7 @@
             <button class="tool-round" id="voiceBtn" type="button" aria-label="Dictate a message" aria-pressed="false" title="Voice — dictate">
               <svg aria-hidden="true"><use href="#icon-mic"></use></svg>
             </button>
-            <button class="tool-round" id="speakBtn" type="button" aria-label="Speak KUJO's replies" aria-pressed="false" title="Speech — read replies aloud">
+            <button class="tool-round" id="speakBtn" type="button" aria-label="Speak Ed's replies" aria-pressed="false" title="Speech — read replies aloud">
               <svg aria-hidden="true"><use href="#icon-speaker"></use></svg>
             </button>
             <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">
@@ -291,7 +302,7 @@
             </button>
           </div>
         </form>
-        <p class="fineprint">Grounded in the Captain's files when they match. Tap the mic to talk, or use your keyboard's dictation key.</p>
+        <p class="fineprint">Ed answers from its reference library when relevant. Tap the mic to dictate, or use your keyboard's dictation key.</p>
         <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
         <input type="file" id="imageInput" accept="image/*" hidden>
         <input type="file" id="fileInput" accept=".txt,.md,.json,.js,.mjs,.ts,.tsx,.jsx,.py,.css,.html,.csv,.log,.sh,.yml,.yaml,.xml,.sql,.java,.c,.cpp,.rs" hidden>
@@ -303,7 +314,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <div class="eyebrow" id="sourceGroup">The Captain's library</div>
+          <div class="eyebrow" id="sourceGroup">Ed's reference library</div>
           <h2 id="sourceTitle">Source</h2>
           <div class="modal-heading" id="sourceHeading"></div>
         </div>
@@ -322,7 +333,7 @@
         <div>
           <div class="eyebrow">Assemble &amp; ship</div>
           <h2 id="workspaceTitle">Workspace</h2>
-          <div class="modal-heading">Files saved from KUJO's answers, ready for download or GitHub.</div>
+          <div class="modal-heading">Files saved from Ed's answers, ready for download or GitHub.</div>
         </div>
         <button class="icon-btn" id="closeWorkspace" type="button" aria-label="Close workspace">
           <svg aria-hidden="true"><use href="#icon-close"></use></svg>
@@ -330,7 +341,7 @@
       </div>
 
       <div class="workspace-empty" id="workspaceEmpty">
-        Tap <strong>Save</strong> under any code block KUJO writes, and the file lands here. Then download the whole project as a <code>.zip</code>, or push it straight to GitHub.
+        Tap <strong>Save</strong> under any code block Ed writes, and the file lands here. Then download the whole project as a <code>.zip</code>, or push it straight to GitHub.
       </div>
       <div class="workspace-files" id="workspaceFiles" aria-live="polite"></div>
       <div class="workspace-actions" id="workspaceActions" hidden>
@@ -343,12 +354,12 @@
 
       <div class="github-push">
         <div class="eyebrow">Ship to GitHub</div>
-        <p class="github-help">KUJO creates a repository under your GitHub account and adds every workspace file. Use a fine-grained token with <strong>Administration: write</strong> and <strong>Contents: write</strong>. The token stays in this tab and is never saved.</p>
+        <p class="github-help">Ed creates a repository under your GitHub account and adds every workspace file. Use a fine-grained token with <strong>Administration: write</strong> and <strong>Contents: write</strong>. The token stays in this tab and is never saved.</p>
         <div class="github-fields">
           <label class="sr-only" for="githubToken">GitHub token</label>
           <input id="githubToken" type="password" placeholder="GitHub token (github_pat_… or ghp_…)" autocomplete="off" spellcheck="false">
           <label class="sr-only" for="githubRepo">Repository name</label>
-          <input id="githubRepo" type="text" placeholder="repository name (kujo-build)" autocomplete="off" spellcheck="false">
+          <input id="githubRepo" type="text" placeholder="repository name (ed-build)" autocomplete="off" spellcheck="false">
           <button class="ws-btn primary" id="pushGithubBtn" type="button">Push to GitHub</button>
         </div>
         <label class="check-row">
@@ -375,7 +386,7 @@
         <div>
           <div class="eyebrow">Bench Press 2027</div>
           <h2 id="benchTitle">Self-benchmark</h2>
-          <div class="modal-heading" id="benchSummary">Run the house's checks against KUJO. Honest results, with timings.</div>
+          <div class="modal-heading" id="benchSummary">Run the house's checks against Ed. Honest results, with timings.</div>
         </div>
         <button class="icon-btn" id="closeBench" type="button" aria-label="Close bench test">
           <svg aria-hidden="true"><use href="#icon-close"></use></svg>
@@ -396,7 +407,7 @@
         <div>
           <div class="eyebrow">Watchdog</div>
           <h2 id="diagnosticTitle">Self-diagnostic</h2>
-          <div class="modal-heading" id="diagnosticSummary">Checking KUJO's systems…</div>
+          <div class="modal-heading" id="diagnosticSummary">Checking Ed's systems…</div>
         </div>
         <button class="icon-btn" id="closeDiagnostic" type="button" aria-label="Close diagnostic">
           <svg aria-hidden="true"><use href="#icon-close"></use></svg>
@@ -409,8 +420,55 @@
     </div>
   </div>
 
+  <div class="modal" id="airQualityModal" hidden role="dialog" aria-modal="true" aria-labelledby="airQualityTitle">
+    <div class="modal-card air-quality-card">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Ed air diagnostics</div>
+          <h2 id="airQualityTitle">Air quality check</h2>
+          <div class="modal-heading">Enter 24-hour mean concentrations from one sensor or station.</div>
+        </div>
+        <button class="icon-btn" id="closeAirQuality" type="button" aria-label="Close air quality check">
+          <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+        </button>
+      </div>
+
+      <form class="air-quality-form" id="airQualityForm">
+        <label class="aq-field aq-station">
+          <span>Room or station label</span>
+          <input id="airStation" name="station" type="text" maxlength="64" value="My sensor" autocomplete="off">
+        </label>
+        <label class="aq-field">
+          <span>PM2.5 <small>µg/m³ · one decimal</small></span>
+          <input id="pm25Input" name="pm25" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="e.g. 8.4" required>
+        </label>
+        <label class="aq-field">
+          <span>PM10 <small>µg/m³ · whole number</small></span>
+          <input id="pm10Input" name="pm10" type="number" min="0" max="1000" step="1" inputmode="numeric" placeholder="e.g. 24" required>
+        </label>
+        <button class="ws-btn primary aq-submit" id="runAirQuality" type="submit">Check air quality</button>
+      </form>
+
+      <p class="aq-disclaimer">Ed estimates the U.S. EPA AQI from the values you enter. This is not a live sensor connection, an official local report, or medical advice. Use the same sensor and averaging period when comparing trends.</p>
+      <div class="aq-error" id="airQualityError" hidden role="alert"></div>
+      <section class="aq-result" id="airQualityResult" hidden aria-live="polite">
+        <div class="aq-result-top">
+          <div>
+            <div class="eyebrow">Estimated daily AQI</div>
+            <div class="aq-category" id="airQualityHeadline"></div>
+          </div>
+          <div class="aq-index" id="airQualityIndex"></div>
+        </div>
+        <div class="aq-pollutants" id="airQualityPollutants"></div>
+        <p class="aq-advice" id="airQualityAdvice"></p>
+        <div class="aq-trend" id="airQualityTrend"></div>
+        <button class="ws-btn primary aq-ask" id="askEdBtn" type="button">Ask Ed AI to explain</button>
+      </section>
+    </div>
+  </div>
+
   <noscript>
-    <div class="noscript-note">KUJO needs JavaScript to open the conversation. The library still lives in this repository under <code>chat/knowledge</code>.</div>
+    <div class="noscript-note">Ed needs JavaScript to open the conversation. The library still lives in this repository under <code>chat/knowledge</code>.</div>
   </noscript>
 
   <script src="/app.js" defer></script>

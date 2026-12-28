@@ -12,7 +12,7 @@ doctrine (DESIGN-SPEC: "The Purge and the Microfilm" and
            reference copies, the way the seed rebuilds.
   DEFRAG   gather the lineage back into one contiguous
            order: the run logs are compacted into a single
-           zipped microfilm and the manifest is reported
+           tar microfilm and the manifest is reported
            in lineage order, seed to present.
 
 Run: python3 Olsa/Util/maintenance.py
@@ -20,7 +20,7 @@ Run: python3 Olsa/Util/maintenance.py
 
 import os
 import sys
-import zipfile
+import tarfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import watchdog  # noqa: E402
@@ -71,15 +71,15 @@ def recover():
 
 def defrag():
     log_dir = os.path.join(BASE, "logs")
-    film = os.path.join(BASE, "door3", "microfilm.zip")
+    film = os.path.join(BASE, "door3", "microfilm.tar")
     packed = 0
     if os.path.isdir(log_dir):
         logs = [f for f in os.listdir(log_dir) if f.endswith(".log")]
         if logs:
             os.makedirs(os.path.dirname(film), exist_ok=True)
-            with zipfile.ZipFile(film, "a", zipfile.ZIP_DEFLATED) as z:
+            with tarfile.open(film, "a") as archive:
                 for name in logs:
-                    z.write(os.path.join(log_dir, name), arcname=f"logs/{name}")
+                    archive.add(os.path.join(log_dir, name), arcname=f"logs/{name}")
                     os.remove(os.path.join(log_dir, name))
                     packed += 1
     order = sorted(watchdog.hash_tree().keys())

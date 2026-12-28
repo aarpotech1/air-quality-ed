@@ -1,6 +1,6 @@
 ---
-name: KUJO tester report
-about: Report a bug, a confusion, or an idea from testing KUJO / Minti Mode
+name: Ed tester report
+about: Report a bug, a confusing result, or an idea from testing Ed air-quality checks
 title: "[Tester] "
 labels: ""
 assignees: ""
@@ -8,7 +8,7 @@ assignees: ""
 
 **Device and browser:**
 
-**Where you tested** (preview, Essence Browser add-on, local copy):
+**Where you tested** (FreeMilk preview or local copy):
 
 **What you did, step by step:**
 
@@ -18,4 +18,4 @@ assignees: ""
 
 **Error message, screenshot, or recording:**
 
-**Anything else the Captain should know:**
+**Anything else Ed's maintainer should know:**

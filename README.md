@@ -1,76 +1,34 @@
-# Minti Mode — Minty Moe / KUJO Tester Build
+# Air Quality Ed — AQI Companion
 
-**Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH**  
-**Built together by AARPOTECH and FreeMilk.**
+**Air Quality Ed 1.0.0 is a focused air-quality companion built on the AARPOTECH KUJO AI codebase.** It combines a transparent U.S. EPA AQI estimate for user-entered 24-hour PM2.5 and PM10 averages with Ed's conversational explanations.
 
-KUJO is the Captain's merged artificial intelligence, built from Ricky and
-Bench Press 2027, Sonny 2.7, and Minty Moe. He answers from the Captain's
-own files, speaks with his own open-source voice, writes and runs code,
-assembles projects, and reports his own condition honestly.
+## Use Ed
 
-## Try it
+Enter readings from an air-quality sensor, label the room or station, and run an air-quality check. Ed shows the individual pollutant AQI estimates, the highest overall category, a short exposure-reduction note, and the rolling trend against up to three previous checks on this device for the same label. Use “Ask Ed to explain” to send the result to the AI chat.
 
-- Live preview: https://minty-moe-d9aw--preview.freemilk.app
-- Public tester repository: https://github.com/aarpotech1/kujo-testers
-- Main repository: https://github.com/aarpotech1/kujo
+Ed does not connect to a sensor or fetch live monitor data. The estimate is only as reliable as the values and averaging period entered; it is not an official local AQI report or medical advice. Follow local health guidance.
 
-## Looking for testers
+## AI connection
 
-Testers wanted. Pull the project, try it, and tell us what breaks, what
-confuses you, and what would make it more useful.
+The original KUJO backend and library remain the engine. Add a Gemini API key in FreeMilk to enable fresh AI reasoning and tailored explanations; without a key, Ed still calculates AQI locally and can answer from the built-in library.
 
-Use the GitHub issue form **KUJO tester report** in this repository, or
-open an issue with:
+## Run
 
-- what you pressed or typed;
-- what you expected;
-- what actually happened;
-- your device and browser;
-- a screenshot, if you can.
+The app is a Node.js server listening on `0.0.0.0:$PORT` (default 8080). The included Dockerfile installs its runtime requirements. In FreeMilk, tap Run to publish the private preview.
 
-See [TESTERS-WANTED.md](TESTERS-WANTED.md) for the tester checklist.
+## Lineage and credit
 
-## What is here
+This derivative retains the AARPOTECH Attribution License and the required visible credit:
 
-- Chat grounded in 43+ indexed files from the Captain's library, with
-  source chips and citations.
-- English, Spanish, and Portuguese replies and voice.
-- KUJO's own open-source voice: Piper neural TTS for English, eSpeak NG
-  for Spanish and Portuguese and as the fallback.
-- Code runners: JavaScript, Python, C, and C++ (compile and run).
-- Workspace: save code blocks as files, download the project `.zip`,
-  import a GitHub repository, push a new repository, or open a pull
-  request.
-- Optic and voice controls: camera/photo attachments, images, text
-  files, dictation, and spoken replies.
-- Self-diagnostic on boot and on demand, online update check, and Bench
-  Press 2027 self-benchmark.
-- Essence Browser add-on mode (`?addon=1`).
+> **Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH**
 
-## Known limits at this tester release
+The underlying KUJO source is available at https://github.com/aarpotech1/kujo. Historical knowledge files and protocol names are retained as source material and for compatibility.
 
-- A model key is optional. Without one, KUJO answers from his files and
-  shows the closest passages; fresh AI reasoning and image reading need
-  a connected Gemini key.
-- A real GitHub push or pull request needs your own GitHub token in the
-  Workspace panel. The token stays in the tab and is not saved.
-- Payment UI is parked for a later release; the free library mode stays.
-- Automatic update installation is in progress; the online check reports
-  CURRENT / UPDATE AVAILABLE / NOT CHECKED.
 
-## License and artistic credit
+## Test Air Quality Ed
 
-This work is released under the **AARPOTECH Attribution License** — see
-[LICENSE](LICENSE). The Captain's name and mark ride on the work.
+Testers are welcome. Try the AQI checks with known values, compare repeat readings from one labeled station, and report confusing results or bugs through the repository's tester-report issue form. See [TESTERS-WANTED.md](TESTERS-WANTED.md) for a short checklist.
 
-> **"Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH"**
+## Proprietorship and upstream license
 
-Any use, copy, modification, product, publication, or derivative work
-built on Minty Moe must carry that credit visibly and unaltered. The
-license text travels with the work, and the credit stands in the app
-sidebar and in the documentation.
-
-## Test record
-
-See [TEST-REPORT.md](TEST-REPORT.md) for the release test results and
-what was not exercised.
+The Ed application and Ed-specific air-quality feature in this build are designated as the property of **AARPOTECH1**, the sole proprietor of this Ed build. The underlying KUJO and Minty Moe source remains subject to its included license; Ed does not claim authorship of that upstream work. The required upstream credit remains visible and unaltered: **Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH**.

@@ -86,7 +86,7 @@ def intake(label, payload, declared_sha256=None):
     # Deviation check — the chamber examines before anything is admitted.
     if declared_sha256 is not None and declared_sha256 != digest:
         stamp = time.strftime("%Y%m%d-%H%M%S")
-        with open(os.path.join(QUARANTINE, f"{stamp}-{label}.bin"), "wb") as fh:
+        with open(os.path.join(QUARANTINE, f"{stamp}-{label}.payload"), "wb") as fh:
             fh.write(payload)
         _receipt(label, digest, "QUARANTINED — deviation from script, held for examination")
         return {"label": label, "sha256": digest, "outcome": "QUARANTINED"}
@@ -99,7 +99,7 @@ def intake(label, payload, declared_sha256=None):
     # Admitted: new information is filed in the Reasoning Store,
     # its own area, outside the shadow cycle, never copied over.
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    with open(os.path.join(REASONING, f"{stamp}-{label}.bin"), "wb") as fh:
+    with open(os.path.join(REASONING, f"{stamp}-{label}.payload"), "wb") as fh:
         fh.write(payload)
     _receipt(label, digest, "ADMITTED — shadow-copied, filed in the Reasoning Store")
     return {"label": label, "sha256": digest, "outcome": "ADMITTED"}

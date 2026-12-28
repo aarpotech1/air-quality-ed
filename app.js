@@ -1,10 +1,11 @@
 'use strict';
 
 (() => {
-  const STORAGE_KEY = 'kujo.chat.v1';
-  const SPEAK_KEY = 'kujo.speak';
-  const LANGUAGE_KEY = 'kujo.lang';
-  const WORKSPACE_KEY = 'kujo.workspace.v1';
+  const STORAGE_KEY = 'ed.chat.v1';
+  const SPEAK_KEY = 'ed.speak';
+  const LANGUAGE_KEY = 'ed.lang';
+  const AIR_HISTORY_KEY = 'ed.air-quality.history.v1';
+  const WORKSPACE_KEY = 'ed.workspace.v1';
   const MAX_STORED = 40;
   const MAX_INPUT_HEIGHT = 160;
   const MAX_ATTACHMENTS = 4;
@@ -24,6 +25,7 @@
     attachments: [],
     workspace: [],
     diagnostic: null,
+    airQualityReport: null,
     addonContext: '',
     isAddon: false,
     listening: false,
@@ -97,6 +99,23 @@
     diagnosticSummary: $('diagnosticSummary'),
     diagnosticList: $('diagnosticList'),
     rerunDiagnostic: $('rerunDiagnostic'),
+    airQualityBtn: $('airQualityBtn'),
+    heroAirQualityBtn: $('heroAirQualityBtn'),
+    airQualityModal: $('airQualityModal'),
+    closeAirQuality: $('closeAirQuality'),
+    airQualityForm: $('airQualityForm'),
+    airStation: $('airStation'),
+    pm25Input: $('pm25Input'),
+    pm10Input: $('pm10Input'),
+    runAirQuality: $('runAirQuality'),
+    airQualityError: $('airQualityError'),
+    airQualityResult: $('airQualityResult'),
+    airQualityHeadline: $('airQualityHeadline'),
+    airQualityIndex: $('airQualityIndex'),
+    airQualityPollutants: $('airQualityPollutants'),
+    airQualityAdvice: $('airQualityAdvice'),
+    airQualityTrend: $('airQualityTrend'),
+    askEdBtn: $('askEdBtn'),
     benchBtn: $('benchBtn'),
     benchModal: $('benchModal'),
     closeBench: $('closeBench'),
@@ -376,7 +395,7 @@
 
     const meta = document.createElement('div');
     meta.className = 'msg-meta';
-    meta.textContent = message.role === 'user' ? 'Captain' : 'KUJO';
+    meta.textContent = message.role === 'user' ? 'You' : 'Ed';
     bubble.appendChild(meta);
 
     if (Array.isArray(message.attachments) && message.attachments.length) {
@@ -498,7 +517,7 @@
       <div class="avatar"><svg aria-hidden="true"><use href="#kujo-mark"></use></svg></div>
       <div class="bubble">
         <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="typing-label">KUJO is thinking</span>
+        <span class="typing-label">Ed is thinking</span>
       </div>`;
     els.messages.appendChild(row);
     scrollToBottom();
@@ -570,7 +589,7 @@
     out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1');
     out = out.replace(/[*_>#-]+/g, ' ');
     out = out.replace(/\s+/g, ' ').trim();
-    if (!out) return hadCode ? "I've put the code on screen, Captain." : '';
+    if (!out) return hadCode ? "I've put the code on screen." : '';
     return out.length > 900 ? out.slice(0, 900).trimEnd() + '…' : out;
   }
 
@@ -686,7 +705,7 @@
       removeTyping();
       state.messages.push({
         role: 'assistant',
-        content: 'The link broke before KUJO could answer. Check the connection and try again, Captain.',
+        content: 'The link broke before Ed could answer. Check the connection and try again.',
         error: true,
         attachments: [],
         sources: [],
@@ -741,7 +760,7 @@
 
   function openSource(source) {
     lastFocused = document.activeElement;
-    els.sourceGroup.textContent = source.group || "The Captain's library";
+    els.sourceGroup.textContent = source.group || "Ed's reference library";
     els.sourceTitle.textContent = source.title || 'Source';
     els.sourceHeading.textContent = source.heading || '';
     els.sourceHeading.hidden = !source.heading;
@@ -820,18 +839,18 @@
       els.modeTitle.textContent = 'Library mode';
       els.modeSub.textContent = 'No model connected · files and runner ready';
       els.statusText.textContent = 'Library mode';
-      els.modeHint.innerHTML = `KUJO is running from the library — files, workspace, and the JavaScript, Python, C, and C++ runners all work. A model key can be connected later; it is optional.`;
+      els.modeHint.innerHTML = `Ed is running from the library — files, workspace, and the JavaScript, Python, C, and C++ runners all work. A model key can be connected later; it is optional.`;
     } else if (isLive) {
       const model = health.model || 'Gemini';
       els.modeTitle.textContent = 'Neural link live';
       els.modeSub.textContent = `${model} · ${state.docs.length} files indexed`;
       els.statusText.textContent = 'AI online';
-      els.modeHint.innerHTML = `KUJO is connected and ready to <strong>see, hear, design, build programs, and write and run code</strong> beside you, grounded in your ${state.docs.length} files. Tap the mic to talk and the speaker to hear replies.`;
+      els.modeHint.innerHTML = `Ed is connected and ready to <strong>see, hear, design, build programs, and write and run code</strong> beside you, grounded in your ${state.docs.length} files. Tap the mic to talk and the speaker to hear replies.`;
     } else {
       els.modeTitle.textContent = 'Library mode';
       els.modeSub.textContent = `${state.docs.length} files indexed · key not connected`;
       els.statusText.textContent = 'Library mode';
-      els.modeHint.innerHTML = `KUJO is in <strong>library mode</strong> — answers come straight from your files. Connect the Gemini key to unlock full conversation, optic vision, voice, program building, and code. Tap the mic to dictate.`;
+      els.modeHint.innerHTML = `Ed is in <strong>library mode</strong> — answers come straight from your files. Connect the Gemini key to unlock full conversation, optic vision, voice, program building, and code. Tap the mic to dictate.`;
     }
     updateSenses();
     renderLibrary();
@@ -1158,9 +1177,9 @@
   function buildWorkspaceReadme() {
     const names = state.workspace.map((file) => `- \`${file.name}\``).join('\n');
     return [
-      '# KUJO Workspace',
+      '# Ed Workspace',
       '',
-      'Assembled with KUJO — the merged artificial intelligence of AARPOTECH,',
+      'Assembled with Ed — the merged artificial intelligence of AARPOTECH,',
       'built from Ricky and Bench Press 2027, Sonny 2.7, and Minty Moe.',
       '',
       '## Files',
@@ -1262,18 +1281,18 @@
     if (!state.workspace.length) return;
     const files = state.workspace.map((file) => ({ name: file.name, content: file.content }));
     if (!files.some((file) => file.name.toLowerCase() === 'readme.md')) {
-      files.unshift({ name: 'KUJO-README.md', content: buildWorkspaceReadme() });
+      files.unshift({ name: 'Ed-README.md', content: buildWorkspaceReadme() });
     }
     const blob = makeZip(files);
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'kujo-workspace.zip';
+    anchor.download = 'ed-workspace.zip';
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1200);
-    showStatus(`Downloaded kujo-workspace.zip (${files.length} file${files.length === 1 ? '' : 's'}).`, 'info', 3000);
+    showStatus(`Downloaded ed-workspace.zip (${files.length} file${files.length === 1 ? '' : 's'}).`, 'info', 3000);
   }
 
   function clearWorkspace() {
@@ -1321,7 +1340,7 @@
       setGithubResult('Add at least one file to the Workspace first.', true);
       return;
     }
-    const repoName = (els.githubRepo.value.trim() || 'kujo-build').replace(/\s+/g, '-');
+    const repoName = (els.githubRepo.value.trim() || 'ed-build').replace(/\s+/g, '-');
     if (!/^[A-Za-z0-9._-]+$/.test(repoName)) {
       setGithubResult('Use letters, numbers, dots, dashes, or underscores for the repository name.', true);
       return;
@@ -1368,7 +1387,7 @@
             name: repoName,
             private: true,
             auto_init: false,
-            description: 'Built with KUJO — the AARPOTECH merged artificial intelligence.',
+            description: 'Built with Ed — the AARPOTECH merged artificial intelligence.',
           }),
         });
         isNew = true;
@@ -1380,7 +1399,7 @@
       let prBranch = null;
       if (!isNew && els.githubPr.checked) {
         const ref = await gh(`/repos/${owner}/${repoName}/git/ref/heads/${encodeURIComponent(baseBranch)}`);
-        prBranch = `kujo/workspace-${Date.now()}`;
+        prBranch = `ed/workspace-${Date.now()}`;
         await gh(`/repos/${owner}/${repoName}/git/refs`, {
           method: 'POST',
           body: JSON.stringify({ ref: `refs/heads/${prBranch}`, sha: ref.object.sha }),
@@ -1400,7 +1419,7 @@
           }
         }
         const body = {
-          message: `Add ${file.name} — KUJO Workspace`,
+          message: `Add ${file.name} — Ed Workspace`,
           content: utf8ToBase64(file.content),
         };
         if (sha) body.sha = sha;
@@ -1416,10 +1435,10 @@
         const pr = await gh(`/repos/${owner}/${repoName}/pulls`, {
           method: 'POST',
           body: JSON.stringify({
-            title: 'KUJO Workspace update',
+            title: 'Ed Workspace update',
             head: prBranch,
             base: baseBranch,
-            body: 'This update was assembled in KUJO Workspace and pushed with the Captain\'s review before merging.\n\nMinty Moe, by Richard Dale Medcoff Jr., AARPOTECH.',
+            body: 'This update was assembled in Ed Workspace and pushed after review.\n\nMinty Moe, by Richard Dale Medcoff Jr., AARPOTECH.',
           }),
         });
         setGithubResult(`Opened pull request #${pr.number} in`, false, pr.html_url || `https://github.com/${owner}/${repoName}/pulls`);
@@ -1576,7 +1595,7 @@
     if (!files.length) return;
     for (const file of files) {
       if (state.attachments.length >= MAX_ATTACHMENTS) {
-        showStatus(`KUJO can carry ${MAX_ATTACHMENTS} attachments at a time, Captain.`, 'error', 3500);
+        showStatus(`Ed can carry ${MAX_ATTACHMENTS} attachments at a time.`, 'error', 3500);
         break;
       }
       try {
@@ -1593,7 +1612,7 @@
           });
         } else {
           if (file.size > MAX_TEXT_FILE * 2) {
-            showStatus('That file is large; KUJO will carry the first 20,000 characters.', 'info', 3500);
+            showStatus('That file is large; Ed will carry the first 20,000 characters.', 'info', 3500);
           }
           const text = await file.text();
           if (!text.trim()) {
@@ -1637,7 +1656,7 @@
       rec.onstart = () => {
         state.listening = true;
         updateVoiceUi();
-        showStatus('Listening, Captain — speak now.', 'listening');
+        showStatus('Listening — speak now.', 'listening');
       };
       rec.onresult = (event) => {
         let transcript = '';
@@ -1675,7 +1694,7 @@
     const on = state.speakReplies;
     els.speakBtn.classList.toggle('is-on', on);
     els.speakBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    els.speakBtn.title = on ? "KUJO's open-source voice is on — tap to mute" : "Speech — hear KUJO's open-source voice";
+    els.speakBtn.title = on ? "Ed's open-source voice is on — tap to mute" : "Speech — hear Ed's open-source voice";
     const icon = els.speakBtn.querySelector('use');
     if (icon) icon.setAttribute('href', on ? '#icon-speaker' : '#icon-speaker-off');
     updateSenses();
@@ -1688,7 +1707,7 @@
       stopSpeech();
       showStatus('Speech is off.', 'info', 1800);
     } else {
-      showStatus("Speech is on — KUJO will speak with his own open-source voice.", 'info', 2800);
+      showStatus("Speech is on — Ed will speak with his own open-source voice.", 'info', 2800);
     }
     updateSpeakUi();
   }
@@ -1773,13 +1792,13 @@
     add('Optic (browser)', canvasOk, canvasOk ? 'Camera, photo, and image attachments are ready' : 'Image reading is unavailable in this browser');
 
     add('Voice input', Boolean(SpeechRecognitionCtor), SpeechRecognitionCtor ? 'Browser dictation is ready' : 'Use the keyboard dictation key', SpeechRecognitionCtor ? 'ok' : 'warn');
-    add('Speech output', true, state.speakReplies ? "KUJO's open-source voice is on" : "KUJO's open-source voice is ready (currently off)", 'ok');
+    add('Speech output', true, state.speakReplies ? "Ed's open-source voice is on" : "Ed's open-source voice is ready (currently off)", 'ok');
 
     let storageOk = false;
     try {
-      localStorage.setItem('kujo.diag', '1');
-      storageOk = localStorage.getItem('kujo.diag') === '1';
-      localStorage.removeItem('kujo.diag');
+      localStorage.setItem('ed.diag', '1');
+      storageOk = localStorage.getItem('ed.diag') === '1';
+      localStorage.removeItem('ed.diag');
     } catch {
       storageOk = false;
     }
@@ -1848,7 +1867,7 @@
     if (!silent) {
       closeSidebar();
       els.diagnosticModal.hidden = false;
-      els.diagnosticSummary.textContent = "Checking KUJO's systems…";
+      els.diagnosticSummary.textContent = "Checking Ed's systems…";
       els.diagnosticList.innerHTML = '<div class="diag-loading">Running checks…</div>';
       els.closeDiagnostic.focus({ preventScroll: true });
     }
@@ -1879,6 +1898,123 @@
 
   function closeDiagnosticModal() {
     els.diagnosticModal.hidden = true;
+  }
+
+  function openAirQuality() {
+    closeSidebar();
+    lastFocused = document.activeElement;
+    els.airQualityError.hidden = true;
+    els.airQualityError.textContent = '';
+    els.airQualityModal.hidden = false;
+    els.closeAirQuality.focus({ preventScroll: true });
+  }
+
+  function closeAirQualityModal() {
+    els.airQualityModal.hidden = true;
+    if (lastFocused && typeof lastFocused.focus === 'function') {
+      lastFocused.focus({ preventScroll: true });
+    }
+  }
+
+  function readAirHistory() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(AIR_HISTORY_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.stationKey === 'string' && Number.isFinite(Number(item.aqi)) && Number.isFinite(Number(item.at))) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function showAirQualityReport(report) {
+    const history = readAirHistory();
+    const stationKey = String(report.station || 'My sensor').trim().toLowerCase();
+    const stationHistory = history.filter((item) => item.stationKey === stationKey).slice(-3);
+    let trend = 'This is the first saved check for this station on this device.';
+    if (stationHistory.length) {
+      const recentAverage = stationHistory.reduce((sum, item) => sum + Number(item.aqi), 0) / stationHistory.length;
+      const difference = Math.round(Number(report.aqi) - recentAverage);
+      const when = new Date(Number(stationHistory[stationHistory.length - 1].at)).toLocaleString();
+      if (difference <= -5) trend = `Improving by about ${Math.abs(difference)} AQI points versus the last ${stationHistory.length} check${stationHistory.length === 1 ? '' : 's'} (through ${when}).`;
+      else if (difference >= 5) trend = `Worsening by about ${difference} AQI points versus the last ${stationHistory.length} check${stationHistory.length === 1 ? '' : 's'} (through ${when}).`;
+      else trend = `About the same as the recent average (${Math.round(recentAverage)} AQI across ${stationHistory.length} check${stationHistory.length === 1 ? '' : 's'}).`;
+    }
+
+    const now = Date.now();
+    const updated = history.concat({ stationKey, station: report.station, pm25: report.pm25, pm10: report.pm10, aqi: report.aqi, at: now }).slice(-80);
+    try {
+      localStorage.setItem(AIR_HISTORY_KEY, JSON.stringify(updated));
+    } catch {
+      trend += ' This browser could not save the trend history.';
+    }
+
+    state.airQualityReport = { ...report, trend };
+    els.airQualityHeadline.textContent = report.category;
+    els.airQualityHeadline.className = `aq-category aq-${report.level}`;
+    els.airQualityIndex.textContent = String(report.aqi);
+    els.airQualityAdvice.textContent = report.advice;
+    els.airQualityTrend.textContent = `${report.station}: ${trend}`;
+    els.airQualityPollutants.innerHTML = '';
+
+    for (const [label, reading] of [['PM2.5', report.pollutants.pm25], ['PM10', report.pollutants.pm10]]) {
+      const card = document.createElement('div');
+      card.className = 'aq-pollutant';
+      const name = document.createElement('span');
+      name.className = 'aq-pollutant-name';
+      name.textContent = label;
+      const value = document.createElement('strong');
+      value.textContent = `${label === 'PM2.5' ? Number(reading.value).toFixed(1) : Math.round(Number(reading.value))} µg/m³`;
+      const subIndex = document.createElement('span');
+      subIndex.className = 'aq-subindex';
+      subIndex.textContent = `Sub-index ${reading.aqi}`;
+      card.append(name, value, subIndex);
+      els.airQualityPollutants.appendChild(card);
+    }
+
+    els.airQualityError.hidden = true;
+    els.airQualityResult.hidden = false;
+  }
+
+  async function runAirQualityCheck(event) {
+    event.preventDefault();
+    els.airQualityError.hidden = true;
+    els.runAirQuality.disabled = true;
+    els.runAirQuality.textContent = 'Checking…';
+    try {
+      const response = await fetch('/api/air-quality-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          station: els.airStation.value.trim() || 'My sensor',
+          pm25: Number(els.pm25Input.value),
+          pm10: Number(els.pm10Input.value),
+        }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || !data.ok) throw new Error((data && data.error) || 'The air-quality check did not answer.');
+      showAirQualityReport(data);
+    } catch (error) {
+      els.airQualityError.textContent = error.message || 'The air-quality check could not be completed.';
+      els.airQualityError.hidden = false;
+    } finally {
+      els.runAirQuality.disabled = false;
+      els.runAirQuality.textContent = 'Check air quality';
+    }
+  }
+
+  function askEdAboutAirQuality() {
+    const report = state.airQualityReport;
+    if (!report) return;
+    const prompt = [
+      'Please explain this Ed air-quality check in plain language and give practical, cautious next steps.',
+      `Room or station: ${report.station}.`,
+      `User-entered 24-hour mean PM2.5: ${Number(report.pm25).toFixed(1)} µg/m³ (pollutant sub-index ${report.pollutants.pm25.aqi}).`,
+      `User-entered 24-hour mean PM10: ${Math.round(Number(report.pm10))} µg/m³ (pollutant sub-index ${report.pollutants.pm10.aqi}).`,
+      `Calculated overall U.S. EPA AQI estimate: ${report.aqi}, ${report.category}.`,
+      `Recent trend on this device: ${report.trend}`,
+      'Treat the supplied AQI and category as the calculator result; do not invent readings or recalculate it. Clarify that this is not an official local monitor report or medical advice.',
+    ].join('\n');
+    closeAirQualityModal();
+    sendMessage(prompt);
   }
 
   async function bootDiagnostic() {
@@ -1924,7 +2060,7 @@
     }
     const configured = Boolean(state.health && state.health.payments);
     els.pricingNote.textContent = configured
-      ? 'Checkout is open. Stripe processes the card securely and KUJO never sees its details.'
+      ? 'Checkout is open. Stripe processes the card securely and Ed never sees its details.'
       : 'Stripe is not connected yet. Add the Stripe secret key in FreeMilk and publish again. The plans are ready for when you do.';
     els.pricingNote.classList.toggle('is-warn', !configured);
   }
@@ -1983,7 +2119,7 @@
       if (data.paid) {
         const amount = formatMoney(data.amountTotal);
         const currency = String(data.currency || 'usd').toUpperCase();
-        const message = `Payment received — ${amount} ${currency}. Thank you, Captain.`;
+        const message = `Payment received — ${amount} ${currency}. Thank you.`;
         showStatus(message, 'info', 8000);
         els.paymentResult.hidden = false;
         els.paymentResult.classList.remove('is-error');
@@ -2027,7 +2163,7 @@
   function openBench() {
     closeSidebar();
     els.benchModal.hidden = false;
-    els.benchSummary.textContent = "Run the house checks against KUJO. Honest results, with timings.";
+    els.benchSummary.textContent = "Run the house checks against Ed. Honest results, with timings.";
     els.benchList.innerHTML = '<div class="diag-loading">Tap Run bench test to begin.</div>';
     els.closeBench.focus({ preventScroll: true });
   }
@@ -2040,7 +2176,7 @@
     if (els.runBenchBtn.disabled) return;
     els.runBenchBtn.disabled = true;
     els.benchSummary.textContent = "Running the house checks…";
-    els.benchList.innerHTML = '<div class="diag-loading">Compiling, running, and checking KUJO…</div>';
+    els.benchList.innerHTML = '<div class="diag-loading">Compiling, running, and checking Ed…</div>';
     try {
       const response = await fetch('/api/bench', { headers: { Accept: 'application/json' } });
       const data = await response.json().catch(() => null);
@@ -2135,6 +2271,15 @@
       if (event.target === els.diagnosticModal) closeDiagnosticModal();
     });
 
+    els.airQualityBtn.addEventListener('click', openAirQuality);
+    els.heroAirQualityBtn.addEventListener('click', openAirQuality);
+    els.closeAirQuality.addEventListener('click', closeAirQualityModal);
+    els.airQualityForm.addEventListener('submit', runAirQualityCheck);
+    els.askEdBtn.addEventListener('click', askEdAboutAirQuality);
+    els.airQualityModal.addEventListener('click', (event) => {
+      if (event.target === els.airQualityModal) closeAirQualityModal();
+    });
+
     els.benchBtn.addEventListener('click', openBench);
     els.closeBench.addEventListener('click', closeBenchModal);
     els.runBenchBtn.addEventListener('click', runBench);
@@ -2217,6 +2362,10 @@
       }
       if (!els.workspaceModal.hidden) {
         closeWorkspaceModal();
+        return;
+      }
+      if (!els.airQualityModal.hidden) {
+        closeAirQualityModal();
         return;
       }
       if (!els.diagnosticModal.hidden) {

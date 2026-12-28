@@ -26,7 +26,7 @@ This derivative retains the AARPOTECH Attribution License and the required visib
 
 > **Minty Moe, by Richard Dale Medcoff Jr., AARPOTECH**
 
-The underlying KUJO source is available at https://github.com/aarpotech1/kujo. Historical knowledge files and protocol names are retained as source material and for compatibility.
+The underlying KUJO source is available at https://github.com/aarpotech1/kujo-testers. The older KUJO repository at https://github.com/aarpotech1/kujo is private. Historical knowledge files and protocol names are retained as source material and for compatibility.
 
 
 ## Test Air Quality Ed
